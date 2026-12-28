@@ -1,4 +1,4 @@
-# AGARI Year-End Playlist
+# AGAMI Year-End Playlist
 
 가수와 제목을 넣으면 유튜브 영상을 찾아 공동 목록에 담고, 파티에서 랜덤재생하는 웹앱입니다.
 

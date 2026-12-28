@@ -11,6 +11,16 @@ const say = (t, cls = "") => { $("status").textContent = t; $("status").classNam
 let hint = ""; // 다른 알림이 없을 때 계속 보일 안내
 const notice = (t) => { t = t || hint; $("notice").textContent = t; $("notice").hidden = !t; };
 
+// 배경 효과: 들어올 때마다 눈이나 별 중 하나
+const rnd = (a, b) => a + Math.random() * (b - a);
+$("sky").className = Math.random() < 0.5 ? "snow" : "stars";
+$("sky").append(...Array.from({ length: innerWidth < 900 ? 40 : 80 }, () => {
+  const i = el("i"), snow = $("sky").className === "snow", d = snow ? rnd(12, 26) : rnd(3, 7);
+  const v = { x: `${rnd(0, 100)}%`, y: `${rnd(0, 98)}%`, s: `${snow ? 2 * Math.round(rnd(2, 5)) : 5 * Math.round(rnd(2, 4))}px`, d: `${d}s`, w: `${-rnd(0, d)}s` };
+  for (const k in v) i.style.setProperty("--" + k, v[k]);
+  return i;
+}));
+
 // 방 주소: 링크를 아는 사람만 같은 목록을 봅니다.
 let room = location.hash.slice(1), bare = false; // bare: 방 코드 없이 주소만 연 경우
 if (!/^[a-z0-9]{16,64}$/.test(room)) {
