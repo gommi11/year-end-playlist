@@ -11,10 +11,23 @@
             "title": { ".validate": "newData.isString() && newData.val().length <= 100" },
             "videoId": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{11}$/)" },
             "channel": { ".validate": "newData.isString() && newData.val().length <= 200" },
-            "by": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "by": { ".write": "$room.length >= 16 && data.exists() && newData.exists()", ".validate": "newData.isString() && newData.val().length <= 20" },
             "note": {
               ".write": "$room.length >= 16 && data.parent().exists()",
               ".validate": "newData.isString() && newData.val().length <= 80"
+            },
+            "also": {
+              "$who": {
+                ".write": "$room.length >= 16 && data.parent().parent().exists() && (!data.exists() || !newData.exists())",
+                ".validate": "newData.hasChildren(['by','at'])",
+                "by": { ".validate": "newData.isString() && newData.val().length <= 20" },
+                "at": { ".validate": "newData.isNumber()" },
+                "note": {
+                  ".write": "$room.length >= 16 && data.parent().exists()",
+                  ".validate": "newData.isString() && newData.val().length <= 80"
+                },
+                "$other": { ".validate": false }
+              }
             },
             "at": { ".validate": "newData.isNumber()" },
             "$other": { ".validate": false }

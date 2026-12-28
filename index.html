@@ -114,8 +114,9 @@ nav{border:2px solid #1f1b4d;background:#f6f6fd;gap:0;padding:4px}nav svg{width:
 #linkMsg{font-weight:700;color:#b0123f;margin-top:8px}#linkMsg:empty{display:none}
 /* 곡과 함께 온 메시지 */
 .tip{margin-top:8px}#form input::placeholder{color:var(--dim);font-weight:400}
-#noteNow{grid-column:1/-1;justify-self:start;margin-top:6px;padding:.35em .8em;background:#f6f6fd;border:2px solid #1f1b4d;font-size:clamp(1.05rem,1.45vw,1.75rem);line-height:1.35}#noteNow::before{content:"메시지";font-weight:700;margin-right:.7em}
-@media(min-width:900px){.party.hasnote{--pw:min(calc(94vw - var(--panel) - 20px),calc((100vh - 146px - 15.4vw)*16/9))}}
+#noteNow{grid-column:1/-1;justify-self:start;margin-top:6px;padding:.35em .8em;background:#f6f6fd;border:2px solid #1f1b4d;font-size:clamp(1.05rem,1.45vw,1.75rem);line-height:1.35}#noteNow p::before{content:"메시지";font-weight:700;margin-right:.7em}#noteNow p+p{margin-top:.25em}
+#form input:read-only{background:none}#status.twin{background:var(--lime);padding:10px 12px;border:2px solid #1f1b4d;margin-top:12px}
+@media(min-width:900px){.party.hasnote{--pw:min(calc(94vw - var(--panel) - 20px),calc((100vh - 146px - 15.4vw - var(--more,0)*4.4vw)*16/9))}}
 .mynote{font-weight:400;font-size:.9rem;margin-top:4px}#songs li>div button{display:block;padding:8px 0;font-size:.875rem}
 dialog{width:min(92vw,440px);padding:0;border:2px solid #1f1b4d;background:#f6f6fd;color:inherit}dialog::backdrop{background:#1f1b4d99}#noteForm{padding:16px;display:grid;gap:10px}
 textarea{font:inherit;font-size:16px;color:inherit;width:100%;padding:10px;border:2px solid #1f1b4d;border-radius:0;background:#fff;resize:vertical}#noteMsg{color:#b0123f;font-weight:700}#noteMsg:empty{display:none}
@@ -132,6 +133,7 @@ dialog .row{grid-template-columns:1fr 1fr;margin:0}dialog button{border:2px soli
  <div class="win"><h2>새 메시지: 곡 넣기</h2>
   <form id="form" novalidate>
    <div class="fld"><label>내 이름<input id="by" maxlength="20" required autocomplete="nickname"></label><button type="button" class="emo" data-for="by" aria-label="이름에 이모지 넣기" aria-expanded="false">😊</button></div>
+   <p class="dim tip" id="nameTip">이름은 한 번 정하면 바꿀 수 없어요.</p>
    <label>가수<input id="artist" maxlength="100" required enterkeyhint="next"></label>
    <label>제목<input id="title" maxlength="100" required enterkeyhint="next"></label>
    <div class="fld"><label>메시지<input id="note" maxlength="80" placeholder="추천사나 한마디 (선택)" enterkeyhint="search"></label><button type="button" class="emo" data-for="note" aria-label="메시지에 이모지 넣기" aria-expanded="false">😊</button></div>
@@ -146,7 +148,7 @@ dialog .row{grid-template-columns:1fr 1fr;margin:0}dialog button{border:2px soli
 </section>
 <section id="party" hidden>
  <div class="screen"><div id="player"></div></div>
- <div class="now"><p id="now">랜덤재생을 누르면 시작해요</p><p id="artistNow"></p><p id="noteNow" hidden></p></div>
+ <div class="now"><p id="now">랜덤재생을 누르면 시작해요</p><p id="artistNow"></p><div id="noteNow" hidden></div></div>
  <div class="call"><svg class="face q" aria-hidden="true" viewBox="0 0 20 20" shape-rendering="crispEdges"><path fill="#1f1b4d" d="M6 0h8v1.04h-8zM4 1h2v1.04h-2zM14 1h2v1.04h-2zM3 2h1v1.04h-1zM16 2h1v1.04h-1zM2 3h1v1.04h-1zM7 3h6v1.04h-6zM17 3h1v1.04h-1zM2 4h1v1.04h-1zM6 4h2v1.04h-2zM12 4h2v1.04h-2zM17 4h1v1.04h-1zM1 5h1v1.04h-1zM6 5h2v1.04h-2zM12 5h2v1.04h-2zM18 5h1v1.04h-1zM1 6h1v1.04h-1zM12 6h2v1.04h-2zM18 6h1v1.04h-1zM1 7h1v1.04h-1zM11 7h2v1.04h-2zM18 7h1v1.04h-1zM1 8h1v1.04h-1zM10 8h2v1.04h-2zM18 8h1v1.04h-1zM1 9h1v1.04h-1zM9 9h2v1.04h-2zM18 9h1v1.04h-1zM1 10h1v1.04h-1zM9 10h2v1.04h-2zM18 10h1v1.04h-1zM1 11h1v1.04h-1zM18 11h1v1.04h-1zM2 12h1v1.04h-1zM9 12h2v1.04h-2zM17 12h1v1.04h-1zM2 13h1v1.04h-1zM9 13h2v1.04h-2zM17 13h1v1.04h-1zM3 14h1v1.04h-1zM16 14h1v1.04h-1zM4 15h2v1.04h-2zM14 15h2v1.04h-2zM6 16h8v1.04h-8zM2 18h16v1.04h-16zM1 19h1v1.04h-1zM18 19h1v1.04h-1z"/><path fill="#e4e5f8" d="M6 1h8v1.04h-8zM4 2h12v1.04h-12zM3 3h4v1.04h-4zM13 3h4v1.04h-4zM3 4h3v1.04h-3zM8 4h4v1.04h-4zM14 4h3v1.04h-3zM2 5h4v1.04h-4zM8 5h4v1.04h-4zM14 5h4v1.04h-4zM2 6h10v1.04h-10zM14 6h4v1.04h-4zM2 7h9v1.04h-9zM13 7h5v1.04h-5zM2 8h8v1.04h-8zM12 8h6v1.04h-6zM2 9h7v1.04h-7zM11 9h7v1.04h-7zM2 10h7v1.04h-7zM11 10h7v1.04h-7zM2 11h16v1.04h-16zM3 12h6v1.04h-6zM11 12h6v1.04h-6zM3 13h6v1.04h-6zM11 13h6v1.04h-6zM4 14h12v1.04h-12zM6 15h8v1.04h-8z"/><path fill="#6d6abf" d="M2 19h16v1.04h-16z"/></svg><svg class="face s" aria-hidden="true" viewBox="0 0 20 22" shape-rendering="crispEdges"><path fill="#1f1b4d" d="M9 1h2v1.04h-2zM8 2h1v1.04h-1zM11 2h1v1.04h-1zM8 3h1v1.04h-1zM11 3h1v1.04h-1zM7 4h1v1.04h-1zM12 4h1v1.04h-1zM7 5h1v1.04h-1zM12 5h1v1.04h-1zM6 6h1v1.04h-1zM13 6h1v1.04h-1zM4 7h12v1.04h-12zM3 8h1v1.04h-1zM16 8h1v1.04h-1zM2 9h1v1.04h-1zM17 9h1v1.04h-1zM2 10h1v1.04h-1zM6 10h2v1.04h-2zM12 10h2v1.04h-2zM17 10h1v1.04h-1zM1 11h1v1.04h-1zM6 11h2v1.04h-2zM12 11h2v1.04h-2zM18 11h1v1.04h-1zM1 12h1v1.04h-1zM18 12h1v1.04h-1zM1 13h1v1.04h-1zM18 13h1v1.04h-1zM1 14h1v1.04h-1zM5 14h2v1.04h-2zM13 14h2v1.04h-2zM18 14h1v1.04h-1zM1 15h1v1.04h-1zM6 15h8v1.04h-8zM18 15h1v1.04h-1zM2 16h1v1.04h-1zM7 16h6v1.04h-6zM17 16h1v1.04h-1zM2 17h1v1.04h-1zM17 17h1v1.04h-1zM3 18h2v1.04h-2zM15 18h2v1.04h-2zM5 19h10v1.04h-10zM2 20h16v1.04h-16zM1 21h1v1.04h-1zM18 21h1v1.04h-1z"/><path fill="#fff" d="M9 2h2v1.04h-2zM8 4h4v1.04h-4zM7 6h6v1.04h-6zM4 8h12v1.04h-12zM3 9h14v1.04h-14zM3 10h3v1.04h-3zM8 10h4v1.04h-4zM14 10h3v1.04h-3zM2 11h4v1.04h-4zM8 11h4v1.04h-4zM14 11h4v1.04h-4zM2 12h16v1.04h-16zM2 13h1v1.04h-1zM5 13h9v1.04h-9zM16 13h2v1.04h-2zM2 14h3v1.04h-3zM7 14h6v1.04h-6zM15 14h3v1.04h-3zM2 15h4v1.04h-4zM14 15h4v1.04h-4zM3 16h4v1.04h-4zM13 16h4v1.04h-4zM3 17h14v1.04h-14zM5 18h10v1.04h-10z"/><path fill="#8d8be0" d="M9 0h2v1.04h-2zM9 3h2v1.04h-2zM8 5h4v1.04h-4zM3 13h2v1.04h-2zM14 13h2v1.04h-2zM2 21h16v1.04h-16z"/></svg><p id="callerId"></p><p id="who"></p>
   <div class="row"><button class="main" id="start">랜덤재생</button><button id="reveal" hidden>누가 골랐는지 보기</button><button id="next" disabled>다음 곡</button></div></div>
  <div class="opts"><label class="check"><input type="checkbox" id="guess">누가 골랐는지 숨기기 (맞히기 게임)</label><p class="dim" id="left"></p></div>
@@ -154,5 +156,5 @@ dialog .row{grid-template-columns:1fr 1fr;margin:0}dialog button{border:2px soli
 <dialog id="noteBox" aria-labelledby="noteFor"><form id="noteForm"><h2 id="noteFor"></h2><textarea id="noteEdit" maxlength="80" rows="3" aria-label="메시지" placeholder="추천사나 한마디"></textarea><div class="fld"><button type="button" class="emo" data-for="noteEdit" aria-label="메시지에 이모지 넣기" aria-expanded="false">😊 이모지</button></div><p id="noteMsg" role="alert"></p>
  <div class="row"><button class="main">메시지 저장</button><button type="button" id="noteCancel">취소</button></div></form></dialog>
 </main>
-<script src="config.js?v=3"></script><script src="pick.js?v=3"></script><script src="app.js?v=3"></script>
+<script src="config.js?v=4"></script><script src="pick.js?v=4"></script><script src="app.js?v=4"></script>
 </body></html>

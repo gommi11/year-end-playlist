@@ -33,23 +33,27 @@ const save = (part) => { saved = { ...saved, ...part }; localStorage[saveKey] = 
 const thumb = (id) => { const i = el("img"); i.src = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`; i.alt = ""; return i; };
 
 // 이름에 이모지를 더하거나 바꿔도 같은 사람으로 봅니다
-const person = (name) => { const n = [...(name || "")].filter((c) => !isEmoji.test(c)).join("").trim(); return n || name; };
+const person = (name) => { const n = [...(name || "")].filter((c) => !isEmoji.test(c)).join("").trim(); return n || name || ""; };
+// 한 곡을 고른 사람들. 첫 사람은 곡에, 겹친 사람은 also에 저장됩니다.
+const picks = (s) => [{ path: "", by: s.by, note: s.note }, ...Object.entries(s.also || {}).map(([k, a]) => ({ path: `also/${k}/`, by: a.by, note: a.note }))];
+const myPick = (s) => localStorage.partyName ? picks(s).find((p) => person(p.by) === person(localStorage.partyName)) : null;
+const urlPath = (p) => p.split("/").map(encodeURIComponent).join("/");
 
 function renderSongs() {
   const list = Object.entries(songs).sort((a, b) => b[1].at - a[1].at);
   $("count").textContent = $("badge").textContent = list.length; $("badge").hidden = !list.length; if (!current) caller(""); $("empty").hidden = list.length > 0;
   $("songs").replaceChildren(...list.map(([id, s]) => {
-    const li = el("li"), d = el("div"), del = el("button", "삭제");
+    const li = el("li"), d = el("div"), del = el("button", "삭제"), my = myPick(s);
     d.append(el("div", `${s.artist} – ${s.title}`));
-    if (person(s.by) === person(localStorage.partyName)) { // 다른 사람 이름과 메시지는 파티 때까지 숨깁니다
-      const edit = el("button", s.note ? "메시지 고치기" : "메시지 쓰기");
+    if (my) { // 다른 사람 이름과 메시지는 파티 때까지 숨깁니다
+      const edit = el("button", my.note ? "메시지 고치기" : "메시지 쓰기");
       edit.setAttribute("aria-label", `${s.title} ${edit.textContent}`); edit.onclick = () => openNote(id);
-      d.append(el("div", "내 추천", "mine")); if (s.note) d.append(el("div", s.note, "mynote")); d.append(edit);
+      d.append(el("div", "내 추천", "mine")); if (my.note) d.append(el("div", my.note, "mynote")); d.append(edit);
     }
     del.setAttribute("aria-label", `${s.title} 삭제`);
     del.onclick = async () => {
       if (!confirm(`'${s.title}'을(를) 목록에서 뺄까요?`)) return;
-      try { if (!(await fetch(`${base}/${id}.json`, { method: "DELETE" })).ok) throw 0; }
+      try { if (!(await remove(id)).ok) throw 0; }
       catch { alert("삭제하지 못했어요. 다시 시도해주세요."); }
     };
     li.append(thumb(s.videoId), d, del); return li;
@@ -57,14 +61,28 @@ function renderSongs() {
   syncQueue();
 }
 
+// 같이 고른 사람이 있으면 내 추천만 빼고 곡은 남깁니다
+function remove(id) {
+  const my = myPick(songs[id]), other = picks(songs[id])[1];
+  if (my?.path) return fetch(`${base}/${id}/${urlPath(my.path.slice(0, -1))}.json`, { method: "DELETE" });
+  if (my && other) return fetch(`${base}/${id}.json`, { method: "PATCH", body: JSON.stringify({ by: other.by, note: other.note || null, [other.path.slice(0, -1)]: null }) });
+  return fetch(`${base}/${id}.json`, { method: "DELETE" });
+}
+
+function setIn(o, keys, v) { // null이면 지우고, 빈 묶음도 지웁니다
+  const [k, ...rest] = keys;
+  if (rest.length) { o[k] = { ...o[k] }; setIn(o[k], rest, v); if (!Object.keys(o[k]).length) delete o[k]; }
+  else if (v === null) delete o[k]; else o[k] = v;
+}
+
 function connect() {
   const es = new EventSource(base + ".json");
   const apply = (e, merge) => {
-    const { path, data } = JSON.parse(e.data), [id, field] = path.split("/").filter(Boolean);
-    if (!id) songs = merge ? { ...songs, ...data } : data || {};
-    else if (field) { if (songs[id]) songs[id][field] = data; }
-    else songs[id] = merge ? { ...songs[id], ...data } : data;
-    for (const k in songs) if (!songs[k]) delete songs[k];
+    const { path, data } = JSON.parse(e.data), at = path.split("/").filter(Boolean);
+    const set = (keys, v) => { if (keys.length < 2 || songs[keys[0]]) setIn(songs, keys, v); };
+    if (merge) for (const k in data) set([...at, ...k.split("/")], data[k]);
+    else if (at.length) set(at, data);
+    else songs = data || {};
     if (bare && !Object.keys(songs).length) hint = "아직 비어 있는 목록이에요. 친구가 만든 목록에 넣으려면 받은 초대 링크로 열어주세요.";
     bare = false; notice(""); restore(); renderSongs();
   };
@@ -95,7 +113,7 @@ emos.onclick = (e) => {
 // 내 메시지 쓰기/고치기
 let noteId;
 function openNote(id) {
-  closeEmos(); noteId = id; $("noteFor").textContent = songs[id].title; $("noteEdit").value = songs[id].note || ""; $("noteMsg").textContent = ""; $("noteBox").showModal();
+  closeEmos(); noteId = id; $("noteFor").textContent = songs[id].title; $("noteEdit").value = myPick(songs[id])?.note || ""; $("noteMsg").textContent = ""; $("noteBox").showModal();
 }
 $("noteCancel").onclick = () => $("noteBox").close();
 $("noteForm").onsubmit = async (e) => {
@@ -103,7 +121,7 @@ $("noteForm").onsubmit = async (e) => {
   const note = $("noteEdit").value.trim(), save = e.submitter || $("noteForm").querySelector(".main");
   save.disabled = true;
   try {
-    if (!(await fetch(`${base}/${noteId}/note.json`, note ? { method: "PUT", body: JSON.stringify(note) } : { method: "DELETE" })).ok) throw 0;
+    if (!(await fetch(`${base}/${noteId}/${urlPath(myPick(songs[noteId]).path)}note.json`, note ? { method: "PUT", body: JSON.stringify(note) } : { method: "DELETE" })).ok) throw 0;
     $("noteBox").close();
   } catch { $("noteMsg").textContent = "저장하지 못했어요. 다시 시도해주세요."; }
   save.disabled = false;
@@ -129,12 +147,21 @@ async function search(artist, title) {
   return PartyPick.rank(ids.map((i) => by[i]).filter(Boolean), artist, title);
 }
 $("by").value = localStorage.partyName || "";
+// 이름은 한 번 정하면 이 기기에서 바꿀 수 없습니다
+const lockName = () => { const on = !!(localStorage.partyNameSet && localStorage.partyName); $("by").readOnly = on; document.querySelector(".emo[data-for=by]").hidden = $("nameTip").hidden = on; };
+lockName();
+function setName(by) {
+  if ($("by").readOnly) return true;
+  const known = person(by) !== person(localStorage.partyName) && Object.values(songs).some((s) => picks(s).some((p) => person(p.by) === person(by)));
+  if (!confirm(`${known ? "이미 누군가 쓰고 있는 이름이에요. 다른 기기에서 쓰던 내 이름이 아니면 취소하고 다르게 정해주세요.\n\n" : ""}이름을 '${by}'(으)로 정할까요? 한 번 정하면 바꿀 수 없어요.`)) { $("by").focus(); return false; }
+  localStorage.partyName = by; localStorage.partyNameSet = "1"; closeEmos(); lockName(); renderSongs(); return true;
+}
 $("form").onsubmit = async (e) => {
   e.preventDefault();
   const artist = $("artist").value.trim(), title = $("title").value.trim(), by = $("by").value.trim();
   const blank = !by ? "by" : !artist ? "artist" : !title ? "title" : "";
   if (blank) { say({ by: "내 이름을 입력해주세요.", artist: "가수를 입력해주세요.", title: "제목을 입력해주세요." }[blank], "bad"); $(blank).focus(); return; }
-  if (localStorage.partyName !== by) { localStorage.partyName = by; renderSongs(); }
+  if (!setName(by)) return;
   closeEmos(); asked = { artist, title }; $("linkForm").hidden = true; $("link").value = $("linkMsg").textContent = "";
   $("find").disabled = true; $("results").replaceChildren(); say("찾는 중…", "busy"); document.activeElement.blur();
   try {
@@ -170,21 +197,34 @@ $("linkForm").onsubmit = async (e) => { // 마음에 드는 결과가 없을 때
   } catch (err) { msg(err instanceof TypeError ? "인터넷 연결을 확인해주세요." : err.message); }
   $("linkAdd").disabled = false;
 };
+const same = (t) => { const n = t.normalize("NFKC").toLowerCase(); return n.replace(/[^\p{L}\p{N}]/gu, "") || n; }; // 띄어쓰기와 기호 차이는 무시
+const twin = (song) => songs[song.videoId] ? song.videoId : Object.keys(songs).find((id) => same(songs[id].artist) === same(song.artist) && same(songs[id].title) === same(song.title));
+function added(text, cls) {
+  if (hint) { hint = ""; notice(""); }
+  $("results").replaceChildren(); $("linkForm").hidden = true; $("artist").value = $("title").value = $("note").value = "";
+  say(text, cls); if (matchMedia("(pointer:fine)").matches) $("artist").focus();
+}
+async function join(id, s, song) { // 이미 있는 곡이면 나도 고른 사람으로 더합니다
+  if (myPick(s)) { say("이미 내가 넣은 곡이에요."); return; }
+  const key = person(song.by).replace(/[.#$[\]/\x00-\x1f\x7f]/g, "_");
+  const r = await fetch(`${base}/${id}/also/${encodeURIComponent(key)}.json`, { method: "PUT", body: JSON.stringify({ by: song.by, at: song.at, note: song.note }) });
+  if (!r.ok) throw 0;
+  added(`찌찌뽕! '${s.title}', 누군가와 겹쳤어요. 누군지는 파티에서 밝혀져요.`, "twin");
+}
 async function add(song) {
-  const url = `${base}/${song.videoId}.json`, done = "이미 있는 곡이에요.";
-  if (Object.values(songs).some((s) => s.videoId === song.videoId)) { say(done); return; }
+  const url = `${base}/${song.videoId}.json`;
   const busy = (on) => [$("find"), $("linkAdd"), ...$("results").querySelectorAll("button")].forEach((b) => (b.disabled = on));
   busy(true);
   try {
+    const id = twin(song);
+    if (id) { await join(id, songs[id], song); busy(false); return; }
     // 영상 ID가 키라서 같은 곡은 하나뿐이고, 이미 있으면 규칙이 덮어쓰기를 거부합니다.
     const put = (s) => fetch(url, { method: "PUT", body: JSON.stringify(s) });
     let r = await put(song), lost = false;
-    if (r.status === 401 && song.note) { r = await put({ ...song, note: undefined }); lost = r.ok; } // 메시지 규칙이 아직 없는 데이터베이스
-    if (r.ok) {
-      if (hint) { hint = ""; notice(""); }
-      $("results").replaceChildren(); $("linkForm").hidden = true; $("artist").value = $("title").value = $("note").value = "";
-      say(lost ? `'${song.title}' 추가했어요. 메시지는 저장하지 못했어요.` : `'${song.title}' 추가했어요.`, lost ? "bad" : ""); if (matchMedia("(pointer:fine)").matches) $("artist").focus();
-    } else if (await (await fetch(url)).json().then((s) => s?.videoId)) say(done);
+    const now = r.ok ? null : await (await fetch(url)).json(); // 거의 동시에 다른 사람이 넣은 경우
+    if (r.status === 401 && song.note && !now) { r = await put({ ...song, note: undefined }); lost = r.ok; } // 메시지 규칙이 아직 없는 데이터베이스
+    if (r.ok) added(`'${song.title}' 추가했어요.${lost ? " 메시지는 저장하지 못했어요." : ""}`, lost ? "bad" : "");
+    else if (now?.videoId) await join(song.videoId, now, song);
     else throw 0;
   } catch { say("추가하지 못했어요. 다시 시도해주세요.", "bad"); }
   busy(false);
@@ -217,18 +257,23 @@ function restore() { // 목록을 처음 받았을 때 한 번만
 const setPlaying = (on) => { playing = on; document.body.classList.toggle("playing", on); };
 function caller(state) { // 통화 화면의 발신자 칸: hidden(숨김) | shown(공개) | fail | ""(대기)
   const n = Object.keys(songs).length;
-  document.body.dataset.caller = state; if (state !== "hidden" && state !== "shown") showNote("");
+  document.body.dataset.caller = state; if (state !== "hidden" && state !== "shown") showNote([]);
   $("callerId").textContent = { hidden: "발신번호 표시제한", shown: "발신자 확인", fail: "연결하지 못했어요" }[state] || (n ? `${n}곡이 기다리고 있어요` : "아직 모인 곡이 없어요");
 }
-const showNote = (t) => { $("noteNow").textContent = t; $("noteNow").hidden = !t; document.body.classList.toggle("hasnote", !!t); };
+const showNote = (list) => { // 여럿이 고른 곡은 메시지도 모두 보여줍니다
+  $("noteNow").replaceChildren(...list.map((t) => el("p", t))); $("noteNow").hidden = !list.length;
+  document.body.classList.toggle("hasnote", !!list.length); document.body.style.setProperty("--more", Math.max(0, list.length - 1));
+};
 // 앱 제목 글자 모양: 곡마다 4가지 중 하나(곡 ID로 정해져서 같은 곡은 늘 같은 모양)
 const mark = () => { document.body.dataset.mark = current && !$("party").hidden ? [...current.id].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) % 4 : 0; };
 function showNow() {
   if (!current) return;
-  const hide = $("guess").checked && !revealed;
-  big("now", current.title); $("artistNow").textContent = current.artist; caller(hide ? "hidden" : "shown"); showNote((songs[current.id] || current).note || ""); mark();
+  const hide = $("guess").checked && !revealed, who = picks(songs[current.id] || current), many = who.length > 1;
+  big("now", current.title); $("artistNow").textContent = current.artist; caller(hide ? "hidden" : "shown"); mark();
+  if (many) $("callerId").textContent += ` (${who.length}명)`;
+  showNote(who.filter((p) => p.note).map((p) => many && !hide ? `${p.by}: ${p.note}` : p.note));
   document.body.style.setProperty("--left", queue.length / Math.max(1, known.size));
-  big("who", hide ? "누가 골랐을까요?" : `${current.by}의 추천곡`);
+  big("who", hide ? "누가 골랐을까요?" : `${who.map((p) => p.by).join(" & ")}의 추천곡`);
   $("reveal").hidden = !hide; $("left").textContent = `이번 바퀴에 ${queue.length}곡 남았어요`;
 }
 function next() {
