@@ -65,7 +65,7 @@
   const dropCredits = (s) => s.replace(/[(\[]\s*(feat|ft|featuring|with|prod|produced|피처링|피쳐링)(?![\p{L}])(?:[^()\[\]]|\([^()]*\))*[)\]]/giu, " ")
     .replace(/\s(feat|ft|featuring|prod|피처링|피쳐링)(?![\p{L}]).*$/iu, "");
   const segments = (s) => s.replace(/(\p{L})['’](?=\p{L})/gu, "$1")
-    .split(/[()\[\]{}"'“”‘’「」『』<>〈〉《》|_]|\s[-–—/~:]\s/).map((x) => x.trim()).filter(Boolean);
+    .split(/[()\[\]【】{}"'“”‘’「」『』<>〈〉《》|_]|\s[-–—/~:]\s/).map((x) => x.trim()).filter(Boolean);
 
   const withoutVariants = (s) => VARIANTS.reduce((t, r) => t.replace(r, " "), s);
   const isVersion = (s) => VERSION.test(s) || /^\d+$/.test(s);
@@ -166,5 +166,39 @@
       return { videoId: v.id, videoTitle: vt, channel: v.snippet.channelTitle, views: +(v.statistics?.viewCount || 0), official, tier, i, named, exact: match === "exact" };
     }).sort((x, y) => x.tier - y.tier || (x.tier === 3 ? x.i - y.i : (x.tier === 0 && y.exact - x.exact) || y.named - x.named || y.views - x.views));
   }
-  root.PartyPick = { rank, seconds, embeddable, linkId };
+  // 가수나 제목 중 하나만 받았을 때, 빈 쪽을 영상 정보에서 채웁니다.
+  function fill(v, artist, title) {
+    if (artist && title) return { artist, title };
+    const s = v.snippet, channel = (s.channelTitle || "").replace(/ - Topic$/, ""), cut = (t) => t.trim().slice(0, 100);
+    const parts = segments(withoutVariants(dropCredits(s.title))).filter((p) => rest(words(p), []).length && !isVersion(p));
+    if (artist) {
+      const acts = parseArtist(artist, [v]), names = unique(acts.flatMap((a) => [...a.names, ...a.members.flat()]));
+      const quoted = /(?:^|[\s)\]])['"‘“「『]([^'"’”」』]+)['"’”」』]/.exec(withoutVariants(dropCredits(s.title)))?.[1];
+      let left = parts.filter((p) => rest(words(p), names).length);
+      if (left.length > 1 && names.some((n) => find(words(left[0]), n))) left = left.slice(1); // "Mariah Carey, Boyz II Men - One Sweet Day"
+      const [a, b] = left;
+      const korean = a && b && !/[가-힣]/.test(a) && /[가-힣]/.test(b) && dropCredits(s.title).replace(/\s/g, "").includes(`${a}(${b}`.replace(/\s/g, "")); // "Through the Night(밤편지)"
+      return { artist, title: cut((!isTopic(v) && quoted) || (korean ? b : a) || s.title) };
+    }
+    const credit = isTopic(v) && (s.description || "").split("\n").find((l) => l.includes(" · "))?.split(" · ").slice(1).join(", ");
+    const { keys } = parseTitle(title, []), known = new Set(ALIASES.flat());
+    const left = parts.filter((p) => !matchTitle(p, { keys }, []));
+    return { title, artist: cut(credit || left.find((p) => known.has(key(p))) || left.find((p) => find(words(channel), key(p))) || (isTopic(v) || !left.length ? channel : left[0])) };
+  }
+  // 하나만으로 찾기: 어떤 곡인지는 고르는 사람이 정하도록 서로 다른 곡을 조회수 순으로 돌려줍니다.
+  function rankOne(videos, artist, title, region = "KR") {
+    const acts = artist ? parseArtist(artist, videos) : [], want = title ? parseTitle(title, []) : null, seen = new Set();
+    return videos.filter((v) => playable(v, region)).map((v) => {
+      const s = v.snippet, a = artist ? matchArtist(v, acts) : { named: true, official: isTopic(v) || LABELS.includes(key(s.channelTitle)) };
+      const match = want ? matchTitle(s.title, want, []) : "exact";
+      const names = fill(v, artist, title);
+      if (!artist) a.official ||= isChannelOf(v, namesOf(names.artist));
+      const other = VARIANTS.some((r) => r.test(s.title) && !r.test(artist + " " + title));
+      return { ...names, videoId: v.id, videoTitle: s.title, channel: s.channelTitle, views: +(v.statistics?.viewCount || 0), official: a.official, tier: !a.named || !match ? 3 : other || match === "weak" ? 2 : a.official ? 0 : 1 };
+    }).filter((r) => r.tier < 3)
+      .sort((x, y) => (x.tier > 1) - (y.tier > 1) || (artist ? x.tier - y.tier : 0) || y.views - x.views)
+      .filter((r) => { const k = key(r.artist) + "|" + key(r.title); return !seen.has(k) && seen.add(k); });
+  }
+  const sameArtist = (a, b) => { const x = namesOf(b); return namesOf(a).some((n) => x.includes(n)); }; // IU와 아이유는 같은 가수
+  root.PartyPick = { sameArtist, rank, rankOne, fill, seconds, embeddable, linkId };
 })(typeof window === "undefined" ? globalThis : window);

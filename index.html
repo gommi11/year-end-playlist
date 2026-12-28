@@ -147,10 +147,11 @@ dialog .row{grid-template-columns:1fr 1fr;margin:0}dialog button{border:2px soli
   <form id="form" novalidate>
    <div class="fld"><label>내 이름<input id="by" maxlength="20" required autocomplete="nickname"></label><button type="button" class="emo" data-for="by" aria-label="이름에 이모지 넣기" aria-expanded="false">😊</button></div>
    <p class="dim tip" id="nameTip">이름은 한 번 정하면 바꿀 수 없어요.</p>
-   <label>가수<input id="artist" maxlength="100" required enterkeyhint="next"></label>
-   <label>제목<input id="title" maxlength="100" required enterkeyhint="next"></label>
+   <label>가수<input id="artist" maxlength="100" enterkeyhint="next"></label>
+   <label>제목<input id="title" maxlength="100" enterkeyhint="next"></label>
    <div class="fld"><label>메시지<input id="note" maxlength="80" placeholder="추천사나 한마디 (선택)" enterkeyhint="search"></label><button type="button" class="emo" data-for="note" aria-label="메시지에 이모지 넣기" aria-expanded="false">😊</button></div>
    <p class="dim tip">메시지는 파티에서 곡과 함께 나와요. 누군지 들키지 않게 써보세요.</p>
+   <p class="dim tip">가수나 제목 중 하나만 넣어도 찾을 수 있어요.</p>
    <button class="main" id="find">노래 찾기</button>
   </form>
   <p id="status" role="status"></p><ul id="results"></ul>
@@ -169,5 +170,5 @@ dialog .row{grid-template-columns:1fr 1fr;margin:0}dialog button{border:2px soli
 <dialog id="noteBox" aria-labelledby="noteFor"><form id="noteForm"><h2 id="noteFor"></h2><textarea id="noteEdit" maxlength="80" rows="3" aria-label="메시지" placeholder="추천사나 한마디"></textarea><div class="fld"><button type="button" class="emo" data-for="noteEdit" aria-label="메시지에 이모지 넣기" aria-expanded="false">😊 이모지</button></div><p id="noteMsg" role="alert"></p>
  <div class="row"><button class="main">메시지 저장</button><button type="button" id="noteCancel">취소</button></div></form></dialog>
 </main>
-<script src="config.js?v=5"></script><script src="pick.js?v=5"></script><script src="app.js?v=5"></script>
+<script src="config.js?v=6"></script><script src="pick.js?v=6"></script><script src="app.js?v=6"></script>
 </body></html>

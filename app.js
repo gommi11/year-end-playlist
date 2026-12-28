@@ -149,12 +149,13 @@ async function yt(path, params) {
   return j;
 }
 async function search(artist, title) {
-  const s = await yt("search", { part: "snippet", q: `${artist} ${title}`, type: "video", videoEmbeddable: "true", maxResults: 50, regionCode: "KR" });
+  const one = !artist || !title; // 하나만 넣으면 음악 영상 중에서 찾습니다
+  const s = await yt("search", { ...(one && { videoCategoryId: "10" }), part: "snippet", q: `${artist} ${title}`.trim(), type: "video", videoEmbeddable: "true", maxResults: 50, regionCode: "KR" });
   const ids = (s.items || []).map((i) => i.id.videoId).filter(Boolean);
   if (!ids.length) return [];
   const v = await yt("videos", { part: "snippet,statistics,status,contentDetails", id: ids.join(",") });
   const by = Object.fromEntries((v.items || []).map((x) => [x.id, x]));
-  return PartyPick.rank(ids.map((i) => by[i]).filter(Boolean), artist, title);
+  return PartyPick[one ? "rankOne" : "rank"](ids.map((i) => by[i]).filter(Boolean), artist, title);
 }
 $("by").value = localStorage.partyName || "";
 // 이름은 한 번 정하면 이 기기에서 바꿀 수 없습니다
@@ -169,20 +170,21 @@ function setName(by) {
 $("form").onsubmit = async (e) => {
   e.preventDefault();
   const artist = $("artist").value.trim(), title = $("title").value.trim(), by = $("by").value.trim();
-  const blank = !by ? "by" : !artist ? "artist" : !title ? "title" : "";
-  if (blank) { say({ by: "내 이름을 입력해주세요.", artist: "가수를 입력해주세요.", title: "제목을 입력해주세요." }[blank], "bad"); $(blank).focus(); return; }
+  const blank = !by ? "by" : !artist && !title ? "artist" : "";
+  if (blank) { say({ by: "내 이름을 입력해주세요.", artist: "가수나 제목을 입력해주세요." }[blank], "bad"); $(blank).focus(); return; }
   if (!setName(by)) return;
   closeEmos(); asked = { artist, title }; $("linkForm").hidden = true; $("link").value = $("linkMsg").textContent = "";
   $("find").disabled = true; $("results").replaceChildren(); say("찾는 중…", "busy"); document.activeElement.blur();
   try {
-    const found = await search(artist, title), best = found[0];
+    const found = await search(artist, title), best = found[0], one = !artist || !title;
     say(!best ? "찾지 못했어요. 철자를 바꾸거나 영어 이름으로 해보세요."
+      : one ? (title ? "어떤 가수의 노래인지 골라주세요." : "듣고 싶은 노래를 골라주세요. 없으면 제목도 넣어보세요.")
       : best.tier === 0 ? "공식 영상을 찾았어요." : best.tier === 1 ? "공식 영상이 없어서 조회수가 가장 높은 영상을 골랐어요."
       : "딱 맞는 영상이 없어요. 아래에서 맞는 걸 골라주세요.", best ? "" : "bad");
-    $("results").replaceChildren(...found.slice(0, 5).map((r, i) => {
-      const top = i === 0 && r.tier < 2, li = el("li", null, top ? "best" : ""), d = el("div"), b = el("button", top ? "이 곡 추가" : "추가", top ? "main" : "");
-      d.append(el("div", r.videoTitle), el("div", `${r.channel}${r.official ? " · 공식" : ""} · 조회수 ${r.views.toLocaleString("ko-KR", { notation: "compact" })}`, "dim"));
-      b.onclick = () => add(song(r.videoId, r.channel));
+    $("results").replaceChildren(...found.slice(0, one ? 10 : 5).map((r, i) => {
+      const top = !one && i === 0 && r.tier < 2, li = el("li", null, top ? "best" : ""), d = el("div"), b = el("button", top ? "이 곡 추가" : "추가", top ? "main" : "");
+      d.append(el("div", one ? `${r.artist} – ${r.title}` : r.videoTitle), el("div", `${r.channel}${r.official ? " · 공식" : ""} · 조회수 ${r.views.toLocaleString("ko-KR", { notation: "compact" })}`, "dim"));
+      b.onclick = () => add(song(r.videoId, r.channel, r));
       li.append(thumb(r.videoId), d, b); return li;
     }));
     if (best) $("status").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
@@ -190,9 +192,9 @@ $("form").onsubmit = async (e) => {
   $("find").disabled = false; $("linkForm").hidden = false;
 };
 let asked; // 마지막으로 찾은 가수와 제목
-const song = (videoId, channel) => {
+const song = (videoId, channel, { artist, title }) => { // 비워둔 가수나 제목은 영상에서 채운 값
   const note = $("note").value.trim();
-  return { ...asked, by: localStorage.partyName, videoId, channel: channel.slice(0, 200), at: Date.now(), ...(note && { note }) };
+  return { artist: asked.artist || artist, title: asked.title || title, by: localStorage.partyName, videoId, channel: channel.slice(0, 200), at: Date.now(), ...(note && { note }) };
 };
 $("linkForm").onsubmit = async (e) => { // 마음에 드는 결과가 없을 때 직접 고른 영상
   e.preventDefault();
@@ -203,12 +205,12 @@ $("linkForm").onsubmit = async (e) => { // 마음에 드는 결과가 없을 때
     const v = (await yt("videos", { part: "snippet,status,contentDetails", id })).items?.[0];
     if (!v) msg("영상을 찾지 못했어요. 비공개이거나 삭제된 영상일 수 있어요.");
     else if (!PartyPick.embeddable(v)) msg("이 영상은 유튜브 밖에서 재생할 수 없어요. 다른 영상을 넣어주세요.");
-    else await add(song(id, v.snippet.channelTitle || ""));
+    else await add(song(id, v.snippet.channelTitle || "", PartyPick.fill(v, asked.artist, asked.title)));
   } catch (err) { msg(err instanceof TypeError ? "인터넷 연결을 확인해주세요." : err.message); }
   $("linkAdd").disabled = false;
 };
 const same = (t) => { const n = t.normalize("NFKC").toLowerCase(); return n.replace(/[^\p{L}\p{N}]/gu, "") || n; }; // 띄어쓰기와 기호 차이는 무시
-const twin = (song) => songs[song.videoId] ? song.videoId : Object.keys(songs).find((id) => same(songs[id].artist) === same(song.artist) && same(songs[id].title) === same(song.title));
+const twin = (song) => songs[song.videoId] ? song.videoId : Object.keys(songs).find((id) => (same(songs[id].artist) === same(song.artist) || PartyPick.sameArtist(songs[id].artist, song.artist)) && same(songs[id].title) === same(song.title));
 function added(text, cls) {
   if (hint) { hint = ""; notice(""); }
   $("results").replaceChildren(); $("linkForm").hidden = true; $("artist").value = $("title").value = $("note").value = "";
