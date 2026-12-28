@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#dfe0f7">
-<title>우리집 연말 플레이리스트</title>
+<title>AGARI Year-End Playlist</title>
 <meta name="description" content="연말 파티에서 틀 노래를 같이 모아요. 가수와 제목만 넣으면 돼요.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="우리집 연말 플레이리스트">
+<meta property="og:title" content="AGARI Year-End Playlist">
 <meta property="og:description" content="연말 파티에서 틀 노래를 같이 모아요. 가수와 제목만 넣으면 돼요.">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preload" href="fonts/party-serif-tall.woff2" as="font" type="font/woff2" crossorigin>
@@ -106,33 +106,53 @@ nav{border:2px solid #1f1b4d;background:#f6f6fd;gap:0;padding:4px}nav svg{width:
 .now::before{content:"곡명";grid-area:1/1;margin-top:.5em}.now::after{content:"가수";grid-area:2/1;margin-top:.15em}.now #now{grid-area:1/2}.now #artistNow{grid-area:2/2}
 [data-caller=fail] .now::before,[data-caller=fail] .now::after,[data-caller=""] .now::before,[data-caller=""] .now::after{display:none}[data-caller=fail] .now,[data-caller=""] .now{display:block}
 @media(min-width:900px){nav svg{width:36px;height:36px;margin:0}h1{width:auto;flex:1;font-size:clamp(1.6rem,2.1vw,2.5rem)}nav{padding:2px}.ico:has(#badge){margin-right:8px}#badge{top:-4px;right:-12px}}
+/* 이모지 고르기 */
+#form .fld{display:grid;grid-template-columns:minmax(0,1fr) auto;border-bottom:2px dotted #8d8be0}#form .fld label{border:0}#form .emo{border:0;background:none;padding:0;width:48px;font-size:1.35rem}#form .emo[aria-expanded=true]{background:var(--lime)}
+.emos{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));background:#fff;border:2px solid #1f1b4d;margin:8px 0}.emos button{border:0!important;background:none!important;padding:0;font-size:1.5rem;line-height:1}.emos button:active{background:var(--lime)!important}
+/* 유튜브 링크 직접 넣기 */
+#linkForm{border-top:2px dotted #8d8be0;padding-top:12px;margin-top:4px}#linkForm label{font-size:1rem}.paste{display:flex;margin-top:8px}.paste input{flex:1;min-width:0;font-size:16px;border:2px solid #1f1b4d;border-right:0;border-radius:0;background:#fff}.paste button{flex:none}
+#linkMsg{font-weight:700;color:#b0123f;margin-top:8px}#linkMsg:empty{display:none}
+/* 곡과 함께 온 메시지 */
+.tip{margin-top:8px}#form input::placeholder{color:var(--dim);font-weight:400}
+#noteNow{grid-column:1/-1;justify-self:start;margin-top:6px;padding:.35em .8em;background:#f6f6fd;border:2px solid #1f1b4d;font-size:clamp(1.05rem,1.45vw,1.75rem);line-height:1.35}#noteNow::before{content:"메시지";font-weight:700;margin-right:.7em}
+@media(min-width:900px){.party.hasnote{--pw:min(calc(94vw - var(--panel) - 20px),calc((100vh - 146px - 15.4vw)*16/9))}}
+.mynote{font-weight:400;font-size:.9rem;margin-top:4px}#songs li>div button{display:block;padding:8px 0;font-size:.875rem}
+dialog{width:min(92vw,440px);padding:0;border:2px solid #1f1b4d;background:#f6f6fd;color:inherit}dialog::backdrop{background:#1f1b4d99}#noteForm{padding:16px;display:grid;gap:10px}
+textarea{font:inherit;font-size:16px;color:inherit;width:100%;padding:10px;border:2px solid #1f1b4d;border-radius:0;background:#fff;resize:vertical}#noteMsg{color:#b0123f;font-weight:700}#noteMsg:empty{display:none}
+dialog .row{grid-template-columns:1fr 1fr;margin:0}dialog button{border:2px solid #1f1b4d;background:#fff}dialog button.main{background:#1f1b4d;color:#fff}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 </style>
 </head>
 <body>
 <main>
-<header><h1><span>우리집 연말 플레이리스트</span></h1>
+<header><h1 lang="en"><span>AGARI Year-End Playlist</span></h1>
 <nav><button id="tabCollect" aria-pressed="true"><span class="ico" aria-hidden="true"><svg  aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#fff" d="M2 2h12v1.04h-12zM2 3h12v1.04h-12zM2 4h3v1.04h-3zM11 4h3v1.04h-3zM2 5h3v1.04h-3zM11 5h3v1.04h-3zM2 6h3v1.04h-3zM6 6h4v1.04h-4zM11 6h3v1.04h-3zM2 7h3v1.04h-3zM6 7h4v1.04h-4zM11 7h3v1.04h-3zM2 8h1v1.04h-1zM6 8h1v1.04h-1zM11 8h3v1.04h-3zM2 9h1v1.04h-1zM6 9h1v1.04h-1zM11 9h3v1.04h-3zM2 10h12v1.04h-12zM6 11h2v1.04h-2zM6 12h1v1.04h-1z"/><path fill="#8d8be0" d="M6 5h4v1.04h-4z"/><path fill="#1f1b4d" d="M2 1h12v1.04h-12zM1 2h1v1.04h-1zM14 2h1v1.04h-1zM1 3h1v1.04h-1zM14 3h1v1.04h-1zM1 4h1v1.04h-1zM5 4h6v1.04h-6zM14 4h1v1.04h-1zM1 5h1v1.04h-1zM5 5h1v1.04h-1zM10 5h1v1.04h-1zM14 5h1v1.04h-1zM1 6h1v1.04h-1zM5 6h1v1.04h-1zM10 6h1v1.04h-1zM14 6h1v1.04h-1zM1 7h1v1.04h-1zM5 7h1v1.04h-1zM10 7h1v1.04h-1zM14 7h1v1.04h-1zM1 8h1v1.04h-1zM3 8h3v1.04h-3zM7 8h4v1.04h-4zM14 8h1v1.04h-1zM1 9h1v1.04h-1zM3 9h3v1.04h-3zM7 9h4v1.04h-4zM14 9h1v1.04h-1zM1 10h1v1.04h-1zM14 10h1v1.04h-1zM2 11h4v1.04h-4zM8 11h6v1.04h-6zM5 12h1v1.04h-1zM7 12h1v1.04h-1zM5 13h2v1.04h-2zM5 14h1v1.04h-1z"/></svg></span>곡 모으기</button><button id="goSongs"><span class="ico"><svg  aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#fff" d="M2 4h12v1.04h-12zM2 5h1v1.04h-1zM5 5h1v1.04h-1zM13 5h1v1.04h-1zM2 6h12v1.04h-12zM2 7h1v1.04h-1zM5 7h1v1.04h-1zM13 7h1v1.04h-1zM2 8h12v1.04h-12zM2 9h1v1.04h-1zM5 9h1v1.04h-1zM11 9h3v1.04h-3zM2 10h12v1.04h-12zM2 11h1v1.04h-1zM5 11h1v1.04h-1zM13 11h1v1.04h-1zM2 12h12v1.04h-12z"/><path fill="#8d8be0" d="M2 2h12v1.04h-12z"/><path fill="#1f1b4d" d="M1 1h14v1.04h-14zM1 2h1v1.04h-1zM14 2h1v1.04h-1zM1 3h14v1.04h-14zM1 4h1v1.04h-1zM14 4h1v1.04h-1zM1 5h1v1.04h-1zM3 5h2v1.04h-2zM6 5h7v1.04h-7zM14 5h1v1.04h-1zM1 6h1v1.04h-1zM14 6h1v1.04h-1zM1 7h1v1.04h-1zM3 7h2v1.04h-2zM6 7h7v1.04h-7zM14 7h1v1.04h-1zM1 8h1v1.04h-1zM14 8h1v1.04h-1zM1 9h1v1.04h-1zM3 9h2v1.04h-2zM6 9h5v1.04h-5zM14 9h1v1.04h-1zM1 10h1v1.04h-1zM14 10h1v1.04h-1zM1 11h1v1.04h-1zM3 11h2v1.04h-2zM6 11h7v1.04h-7zM14 11h1v1.04h-1zM1 12h1v1.04h-1zM14 12h1v1.04h-1zM1 13h14v1.04h-14z"/></svg><span id="badge" hidden></span></span>모인 곡</button><button id="tabParty" aria-pressed="false"><span class="ico" aria-hidden="true"><svg  aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#fff" d="M1 3h10v1.04h-10zM1 4h10v1.04h-10zM14 4h1v1.04h-1zM1 5h2v1.04h-2zM4 5h4v1.04h-4zM9 5h2v1.04h-2zM13 5h2v1.04h-2zM1 6h2v1.04h-2zM4 6h4v1.04h-4zM9 6h2v1.04h-2zM12 6h3v1.04h-3zM1 7h10v1.04h-10zM12 7h3v1.04h-3zM1 8h2v1.04h-2zM4 8h4v1.04h-4zM9 8h2v1.04h-2zM12 8h3v1.04h-3zM1 9h3v1.04h-3zM8 9h3v1.04h-3zM13 9h2v1.04h-2zM1 10h10v1.04h-10zM14 10h1v1.04h-1z"/><path fill="#8d8be0" d="M1 11h10v1.04h-10z"/><path fill="#1f1b4d" d="M1 2h10v1.04h-10zM0 3h1v1.04h-1zM11 3h1v1.04h-1zM14 3h2v1.04h-2zM0 4h1v1.04h-1zM11 4h1v1.04h-1zM13 4h1v1.04h-1zM15 4h1v1.04h-1zM0 5h1v1.04h-1zM3 5h1v1.04h-1zM8 5h1v1.04h-1zM11 5h2v1.04h-2zM15 5h1v1.04h-1zM0 6h1v1.04h-1zM3 6h1v1.04h-1zM8 6h1v1.04h-1zM11 6h1v1.04h-1zM15 6h1v1.04h-1zM0 7h1v1.04h-1zM11 7h1v1.04h-1zM15 7h1v1.04h-1zM0 8h1v1.04h-1zM3 8h1v1.04h-1zM8 8h1v1.04h-1zM11 8h1v1.04h-1zM15 8h1v1.04h-1zM0 9h1v1.04h-1zM4 9h4v1.04h-4zM11 9h2v1.04h-2zM15 9h1v1.04h-1zM0 10h1v1.04h-1zM11 10h1v1.04h-1zM13 10h1v1.04h-1zM15 10h1v1.04h-1zM0 11h1v1.04h-1zM11 11h1v1.04h-1zM14 11h2v1.04h-2zM1 12h10v1.04h-10z"/></svg></span>파티 재생</button><button id="share"><span class="ico" aria-hidden="true"><svg  aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#fff" d="M2 3h12v1.04h-12zM1 4h1v1.04h-1zM4 4h8v1.04h-8zM14 4h1v1.04h-1zM1 5h3v1.04h-3zM6 5h4v1.04h-4zM12 5h3v1.04h-3zM1 6h5v1.04h-5zM10 6h5v1.04h-5zM1 7h14v1.04h-14zM1 8h4v1.04h-4zM7 8h2v1.04h-2zM11 8h4v1.04h-4zM1 9h3v1.04h-3zM12 9h3v1.04h-3zM1 10h3v1.04h-3zM12 10h3v1.04h-3zM1 11h4v1.04h-4zM11 11h4v1.04h-4z"/><path fill="#8d8be0" d="M5 9h2v1.04h-2zM9 9h2v1.04h-2zM5 10h6v1.04h-6zM6 11h4v1.04h-4z"/><path fill="#1f1b4d" d="M0 2h16v1.04h-16zM0 3h2v1.04h-2zM14 3h2v1.04h-2zM0 4h1v1.04h-1zM2 4h2v1.04h-2zM12 4h2v1.04h-2zM15 4h1v1.04h-1zM0 5h1v1.04h-1zM4 5h2v1.04h-2zM10 5h2v1.04h-2zM15 5h1v1.04h-1zM0 6h1v1.04h-1zM6 6h4v1.04h-4zM15 6h1v1.04h-1zM0 7h1v1.04h-1zM15 7h1v1.04h-1zM0 8h1v1.04h-1zM5 8h2v1.04h-2zM9 8h2v1.04h-2zM15 8h1v1.04h-1zM0 9h1v1.04h-1zM4 9h1v1.04h-1zM7 9h2v1.04h-2zM11 9h1v1.04h-1zM15 9h1v1.04h-1zM0 10h1v1.04h-1zM4 10h1v1.04h-1zM11 10h1v1.04h-1zM15 10h1v1.04h-1zM0 11h1v1.04h-1zM5 11h1v1.04h-1zM10 11h1v1.04h-1zM15 11h1v1.04h-1zM0 12h16v1.04h-16z"/></svg></span><span id="shareText">초대 링크</span></button></nav></header>
 <div id="notice" role="alert" hidden></div>
 <section id="collect" class="cols">
  <div class="win"><h2>새 메시지: 곡 넣기</h2>
   <form id="form" novalidate>
-   <label>내 이름<input id="by" maxlength="20" required autocomplete="nickname"></label>
+   <div class="fld"><label>내 이름<input id="by" maxlength="20" required autocomplete="nickname"></label><button type="button" class="emo" data-for="by" aria-label="이름에 이모지 넣기" aria-expanded="false">😊</button></div>
    <label>가수<input id="artist" maxlength="100" required enterkeyhint="next"></label>
-   <label>제목<input id="title" maxlength="100" required enterkeyhint="search"></label>
+   <label>제목<input id="title" maxlength="100" required enterkeyhint="next"></label>
+   <div class="fld"><label>메시지<input id="note" maxlength="80" placeholder="추천사나 한마디 (선택)" enterkeyhint="search"></label><button type="button" class="emo" data-for="note" aria-label="메시지에 이모지 넣기" aria-expanded="false">😊</button></div>
+   <p class="dim tip">메시지는 파티에서 곡과 함께 나와요. 누군지 들키지 않게 써보세요.</p>
    <button class="main" id="find">노래 찾기</button>
   </form>
   <p id="status" role="status"></p><ul id="results"></ul>
+  <form id="linkForm" novalidate hidden><label for="link">마음에 드는 영상이 없나요?</label><p class="dim">유튜브에서 직접 찾은 영상의 링크를 붙여넣어 주세요.</p>
+   <div class="paste"><input id="link" inputmode="url" autocomplete="off" placeholder="유튜브 링크" enterkeyhint="done"><button id="linkAdd">링크로 추가</button></div><p id="linkMsg" role="alert"></p></form>
  </div>
  <div class="win" id="songsBox"><h2>통화 목록: 모인 곡 <span id="count">0</span></h2><p class="dim" id="empty">아직 곡이 없어요. 첫 곡을 넣어보세요.</p><ul id="songs"></ul></div>
 </section>
 <section id="party" hidden>
  <div class="screen"><div id="player"></div></div>
- <div class="now"><p id="now">랜덤재생을 누르면 시작해요</p><p id="artistNow"></p></div>
+ <div class="now"><p id="now">랜덤재생을 누르면 시작해요</p><p id="artistNow"></p><p id="noteNow" hidden></p></div>
  <div class="call"><svg class="face q" aria-hidden="true" viewBox="0 0 20 20" shape-rendering="crispEdges"><path fill="#1f1b4d" d="M6 0h8v1.04h-8zM4 1h2v1.04h-2zM14 1h2v1.04h-2zM3 2h1v1.04h-1zM16 2h1v1.04h-1zM2 3h1v1.04h-1zM7 3h6v1.04h-6zM17 3h1v1.04h-1zM2 4h1v1.04h-1zM6 4h2v1.04h-2zM12 4h2v1.04h-2zM17 4h1v1.04h-1zM1 5h1v1.04h-1zM6 5h2v1.04h-2zM12 5h2v1.04h-2zM18 5h1v1.04h-1zM1 6h1v1.04h-1zM12 6h2v1.04h-2zM18 6h1v1.04h-1zM1 7h1v1.04h-1zM11 7h2v1.04h-2zM18 7h1v1.04h-1zM1 8h1v1.04h-1zM10 8h2v1.04h-2zM18 8h1v1.04h-1zM1 9h1v1.04h-1zM9 9h2v1.04h-2zM18 9h1v1.04h-1zM1 10h1v1.04h-1zM9 10h2v1.04h-2zM18 10h1v1.04h-1zM1 11h1v1.04h-1zM18 11h1v1.04h-1zM2 12h1v1.04h-1zM9 12h2v1.04h-2zM17 12h1v1.04h-1zM2 13h1v1.04h-1zM9 13h2v1.04h-2zM17 13h1v1.04h-1zM3 14h1v1.04h-1zM16 14h1v1.04h-1zM4 15h2v1.04h-2zM14 15h2v1.04h-2zM6 16h8v1.04h-8zM2 18h16v1.04h-16zM1 19h1v1.04h-1zM18 19h1v1.04h-1z"/><path fill="#e4e5f8" d="M6 1h8v1.04h-8zM4 2h12v1.04h-12zM3 3h4v1.04h-4zM13 3h4v1.04h-4zM3 4h3v1.04h-3zM8 4h4v1.04h-4zM14 4h3v1.04h-3zM2 5h4v1.04h-4zM8 5h4v1.04h-4zM14 5h4v1.04h-4zM2 6h10v1.04h-10zM14 6h4v1.04h-4zM2 7h9v1.04h-9zM13 7h5v1.04h-5zM2 8h8v1.04h-8zM12 8h6v1.04h-6zM2 9h7v1.04h-7zM11 9h7v1.04h-7zM2 10h7v1.04h-7zM11 10h7v1.04h-7zM2 11h16v1.04h-16zM3 12h6v1.04h-6zM11 12h6v1.04h-6zM3 13h6v1.04h-6zM11 13h6v1.04h-6zM4 14h12v1.04h-12zM6 15h8v1.04h-8z"/><path fill="#6d6abf" d="M2 19h16v1.04h-16z"/></svg><svg class="face s" aria-hidden="true" viewBox="0 0 20 22" shape-rendering="crispEdges"><path fill="#1f1b4d" d="M9 1h2v1.04h-2zM8 2h1v1.04h-1zM11 2h1v1.04h-1zM8 3h1v1.04h-1zM11 3h1v1.04h-1zM7 4h1v1.04h-1zM12 4h1v1.04h-1zM7 5h1v1.04h-1zM12 5h1v1.04h-1zM6 6h1v1.04h-1zM13 6h1v1.04h-1zM4 7h12v1.04h-12zM3 8h1v1.04h-1zM16 8h1v1.04h-1zM2 9h1v1.04h-1zM17 9h1v1.04h-1zM2 10h1v1.04h-1zM6 10h2v1.04h-2zM12 10h2v1.04h-2zM17 10h1v1.04h-1zM1 11h1v1.04h-1zM6 11h2v1.04h-2zM12 11h2v1.04h-2zM18 11h1v1.04h-1zM1 12h1v1.04h-1zM18 12h1v1.04h-1zM1 13h1v1.04h-1zM18 13h1v1.04h-1zM1 14h1v1.04h-1zM5 14h2v1.04h-2zM13 14h2v1.04h-2zM18 14h1v1.04h-1zM1 15h1v1.04h-1zM6 15h8v1.04h-8zM18 15h1v1.04h-1zM2 16h1v1.04h-1zM7 16h6v1.04h-6zM17 16h1v1.04h-1zM2 17h1v1.04h-1zM17 17h1v1.04h-1zM3 18h2v1.04h-2zM15 18h2v1.04h-2zM5 19h10v1.04h-10zM2 20h16v1.04h-16zM1 21h1v1.04h-1zM18 21h1v1.04h-1z"/><path fill="#fff" d="M9 2h2v1.04h-2zM8 4h4v1.04h-4zM7 6h6v1.04h-6zM4 8h12v1.04h-12zM3 9h14v1.04h-14zM3 10h3v1.04h-3zM8 10h4v1.04h-4zM14 10h3v1.04h-3zM2 11h4v1.04h-4zM8 11h4v1.04h-4zM14 11h4v1.04h-4zM2 12h16v1.04h-16zM2 13h1v1.04h-1zM5 13h9v1.04h-9zM16 13h2v1.04h-2zM2 14h3v1.04h-3zM7 14h6v1.04h-6zM15 14h3v1.04h-3zM2 15h4v1.04h-4zM14 15h4v1.04h-4zM3 16h4v1.04h-4zM13 16h4v1.04h-4zM3 17h14v1.04h-14zM5 18h10v1.04h-10z"/><path fill="#8d8be0" d="M9 0h2v1.04h-2zM9 3h2v1.04h-2zM8 5h4v1.04h-4zM3 13h2v1.04h-2zM14 13h2v1.04h-2zM2 21h16v1.04h-16z"/></svg><p id="callerId"></p><p id="who"></p>
   <div class="row"><button class="main" id="start">랜덤재생</button><button id="reveal" hidden>누가 골랐는지 보기</button><button id="next" disabled>다음 곡</button></div></div>
  <div class="opts"><label class="check"><input type="checkbox" id="guess">누가 골랐는지 숨기기 (맞히기 게임)</label><p class="dim" id="left"></p></div>
 </section>
+<dialog id="noteBox" aria-labelledby="noteFor"><form id="noteForm"><h2 id="noteFor"></h2><textarea id="noteEdit" maxlength="80" rows="3" aria-label="메시지" placeholder="추천사나 한마디"></textarea><div class="fld"><button type="button" class="emo" data-for="noteEdit" aria-label="메시지에 이모지 넣기" aria-expanded="false">😊 이모지</button></div><p id="noteMsg" role="alert"></p>
+ <div class="row"><button class="main">메시지 저장</button><button type="button" id="noteCancel">취소</button></div></form></dialog>
 </main>
-<script src="config.js?v=2"></script><script src="pick.js?v=2"></script><script src="app.js?v=2"></script>
+<script src="config.js?v=3"></script><script src="pick.js?v=3"></script><script src="app.js?v=3"></script>
 </body></html>

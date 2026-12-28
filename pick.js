@@ -111,10 +111,25 @@
     const m = /^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso || "");
     return m ? (+m[1] || 0) * 86400 + (+m[2] || 0) * 3600 + (+m[3] || 0) * 60 + (+m[4] || 0) : 0;
   }
-  function playable(v, region) {
-    const c = v.contentDetails || {}, r = c.regionRestriction || {}, s = seconds(c.duration);
+  function embeddable(v, region = "KR") { // 우리 앱 안에서 재생할 수 있는 영상인지
+    const c = v.contentDetails || {}, r = c.regionRestriction || {};
     return v.status?.embeddable !== false && c.contentRating?.ytRating !== "ytAgeRestricted" &&
-      !(r.blocked || []).includes(region) && (!r.allowed || r.allowed.includes(region)) && s >= 60 && s <= 900;
+      !(r.blocked || []).includes(region) && (!r.allowed || r.allowed.includes(region));
+  }
+  function playable(v, region) {
+    const s = seconds(v.contentDetails?.duration);
+    return embeddable(v, region) && s >= 60 && s <= 900;
+  }
+  function linkId(text) { // 유튜브 링크(공유 문구에 섞여 있어도)에서 영상 ID
+    for (const t of (text || "").match(/https?:\/\/[^\s"'<>]+|(?:^|\s)(?:[\w-]+\.)*(?:youtube\.com|youtu\.be)\/[^\s"'<>]+/gi) || []) {
+      const u = t.trim();
+      let url; try { url = new URL(/^https?:/i.test(u) ? u : "https://" + u); } catch { continue; }
+      const host = url.hostname.toLowerCase();
+      const id = host === "youtu.be" ? url.pathname.split("/")[1]
+        : /(^|\.)youtube\.com$/.test(host) ? url.searchParams.get("v") || /^\/(?:shorts|live|embed)\/([^/]+)/.exec(url.pathname)?.[1] : "";
+      if (/^[\w-]{11}$/.test(id || "")) return id;
+    }
+    return "";
   }
   function matchArtist(v, acts) {
     const s = v.snippet, title = words(s.title), channel = words(s.channelTitle), credited = credits(v);
@@ -151,5 +166,5 @@
       return { videoId: v.id, videoTitle: vt, channel: v.snippet.channelTitle, views: +(v.statistics?.viewCount || 0), official, tier, i, named, exact: match === "exact" };
     }).sort((x, y) => x.tier - y.tier || (x.tier === 3 ? x.i - y.i : (x.tier === 0 && y.exact - x.exact) || y.named - x.named || y.views - x.views));
   }
-  root.PartyPick = { rank, seconds };
+  root.PartyPick = { rank, seconds, embeddable, linkId };
 })(typeof window === "undefined" ? globalThis : window);

@@ -12,6 +12,10 @@
             "videoId": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{11}$/)" },
             "channel": { ".validate": "newData.isString() && newData.val().length <= 200" },
             "by": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "note": {
+              ".write": "$room.length >= 16 && data.parent().exists()",
+              ".validate": "newData.isString() && newData.val().length <= 80"
+            },
             "at": { ".validate": "newData.isNumber()" },
             "$other": { ".validate": false }
           }

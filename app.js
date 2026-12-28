@@ -1,11 +1,12 @@
 const $ = (id) => document.getElementById(id);
 const cfg = window.PARTY_CONFIG || {};
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
-// 제목 글꼴에 없는 글자(드문 한글, 일본어, 악센트, 이모지)가 하나라도 있으면 그 문장 전체를 본문 글꼴로 보여줍니다.
+// 제목 글꼴에 없는 글자(드문 한글, 일본어, 악센트)가 하나라도 있으면 그 문장 전체를 본문 글꼴로 보여줍니다.
 const ks = new TextDecoder("euc-kr"), tall = new Set("–—‘’“”…");
 for (let i = 32; i < 127; i++) if (i !== 96) tall.add(String.fromCharCode(i));
 for (let a = 0xb0; a < 0xc9; a++) for (let b = 0xa1; b < 0xff; b++) tall.add(ks.decode(new Uint8Array([a, b]))); // 자주 쓰는 한글 2,350자
-const big = (id, t) => { t = t.normalize("NFC"); $(id).textContent = t; $(id).classList.toggle("plain", [...t].some((c) => !tall.has(c))); };
+const isEmoji = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D]/u; // 이모지는 어느 글꼴이든 기기 것으로 나옵니다
+const big = (id, t) => { t = t.normalize("NFC"); $(id).textContent = t; $(id).classList.toggle("plain", [...t].some((c) => !tall.has(c) && !isEmoji.test(c))); };
 const say = (t, cls = "") => { $("status").textContent = t; $("status").className = cls; };
 let hint = ""; // 다른 알림이 없을 때 계속 보일 안내
 const notice = (t) => { t = t || hint; $("notice").textContent = t; $("notice").hidden = !t; };
@@ -31,13 +32,20 @@ const save = (part) => { saved = { ...saved, ...part }; localStorage[saveKey] = 
 
 const thumb = (id) => { const i = el("img"); i.src = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`; i.alt = ""; return i; };
 
+// 이름에 이모지를 더하거나 바꿔도 같은 사람으로 봅니다
+const person = (name) => { const n = [...(name || "")].filter((c) => !isEmoji.test(c)).join("").trim(); return n || name; };
+
 function renderSongs() {
   const list = Object.entries(songs).sort((a, b) => b[1].at - a[1].at);
   $("count").textContent = $("badge").textContent = list.length; $("badge").hidden = !list.length; if (!current) caller(""); $("empty").hidden = list.length > 0;
   $("songs").replaceChildren(...list.map(([id, s]) => {
     const li = el("li"), d = el("div"), del = el("button", "삭제");
     d.append(el("div", `${s.artist} – ${s.title}`));
-    if (s.by === localStorage.partyName) d.append(el("div", "내 추천", "mine")); // 다른 사람 이름은 숨깁니다
+    if (person(s.by) === person(localStorage.partyName)) { // 다른 사람 이름과 메시지는 파티 때까지 숨깁니다
+      const edit = el("button", s.note ? "메시지 고치기" : "메시지 쓰기");
+      edit.setAttribute("aria-label", `${s.title} ${edit.textContent}`); edit.onclick = () => openNote(id);
+      d.append(el("div", "내 추천", "mine")); if (s.note) d.append(el("div", s.note, "mynote")); d.append(edit);
+    }
     del.setAttribute("aria-label", `${s.title} 삭제`);
     del.onclick = async () => {
       if (!confirm(`'${s.title}'을(를) 목록에서 뺄까요?`)) return;
@@ -69,6 +77,38 @@ function connect() {
   };
 }
 
+// 이모지 고르기: 누른 칸 바로 아래에 열립니다
+const emos = el("div", null, "emos");
+emos.append(...["🎄", "⛄", "❄️", "🎅", "🎁", "🔔", "✨", "🥂", "🍰", "🍓", "🎵", "🍀", "🌙", "⭐", "🐰", "🐻", "🐱", "🐶", "🐥", "🐧", "🦊", "💖", "💌", "🥰", "😎", "🤫", "😂", "😭"].map((e) => { const b = el("button", e); b.type = "button"; return b; }));
+let emoFor;
+function closeEmos() { emoFor?.setAttribute("aria-expanded", "false"); emoFor = null; emos.remove(); }
+document.querySelectorAll(".emo").forEach((b) => (b.onclick = () => {
+  const again = emoFor === b; closeEmos();
+  if (!again) { emoFor = b; b.setAttribute("aria-expanded", "true"); b.closest(".fld").after(emos); }
+}));
+emos.onclick = (e) => {
+  const input = $(emoFor.dataset.for), t = e.target.textContent;
+  if (e.target === emos || input.value.length + t.length > input.maxLength) return;
+  input.setRangeText(t, input.selectionStart, input.selectionEnd, "end"); // 커서가 있던 자리에 넣음
+};
+
+// 내 메시지 쓰기/고치기
+let noteId;
+function openNote(id) {
+  closeEmos(); noteId = id; $("noteFor").textContent = songs[id].title; $("noteEdit").value = songs[id].note || ""; $("noteMsg").textContent = ""; $("noteBox").showModal();
+}
+$("noteCancel").onclick = () => $("noteBox").close();
+$("noteForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const note = $("noteEdit").value.trim(), save = e.submitter || $("noteForm").querySelector(".main");
+  save.disabled = true;
+  try {
+    if (!(await fetch(`${base}/${noteId}/note.json`, note ? { method: "PUT", body: JSON.stringify(note) } : { method: "DELETE" })).ok) throw 0;
+    $("noteBox").close();
+  } catch { $("noteMsg").textContent = "저장하지 못했어요. 다시 시도해주세요."; }
+  save.disabled = false;
+};
+
 // 검색
 async function yt(path, params) {
   const r = await fetch(`https://www.googleapis.com/youtube/v3/${path}?${new URLSearchParams({ ...params, key: cfg.youtubeApiKey })}`);
@@ -95,6 +135,7 @@ $("form").onsubmit = async (e) => {
   const blank = !by ? "by" : !artist ? "artist" : !title ? "title" : "";
   if (blank) { say({ by: "내 이름을 입력해주세요.", artist: "가수를 입력해주세요.", title: "제목을 입력해주세요." }[blank], "bad"); $(blank).focus(); return; }
   if (localStorage.partyName !== by) { localStorage.partyName = by; renderSongs(); }
+  closeEmos(); asked = { artist, title }; $("linkForm").hidden = true; $("link").value = $("linkMsg").textContent = "";
   $("find").disabled = true; $("results").replaceChildren(); say("찾는 중…", "busy"); document.activeElement.blur();
   try {
     const found = await search(artist, title), best = found[0];
@@ -104,25 +145,45 @@ $("form").onsubmit = async (e) => {
     $("results").replaceChildren(...found.slice(0, 5).map((r, i) => {
       const top = i === 0 && r.tier < 2, li = el("li", null, top ? "best" : ""), d = el("div"), b = el("button", top ? "이 곡 추가" : "추가", top ? "main" : "");
       d.append(el("div", r.videoTitle), el("div", `${r.channel}${r.official ? " · 공식" : ""} · 조회수 ${r.views.toLocaleString("ko-KR", { notation: "compact" })}`, "dim"));
-      b.onclick = () => add({ artist, title, by, videoId: r.videoId, channel: r.channel.slice(0, 200), at: Date.now() });
+      b.onclick = () => add(song(r.videoId, r.channel));
       li.append(thumb(r.videoId), d, b); return li;
     }));
     if (best) $("status").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
   } catch (err) { say(err instanceof TypeError ? "인터넷 연결을 확인해주세요." : err.message, "bad"); }
-  $("find").disabled = false;
+  $("find").disabled = false; $("linkForm").hidden = false;
+};
+let asked; // 마지막으로 찾은 가수와 제목
+const song = (videoId, channel) => {
+  const note = $("note").value.trim();
+  return { ...asked, by: localStorage.partyName, videoId, channel: channel.slice(0, 200), at: Date.now(), ...(note && { note }) };
+};
+$("linkForm").onsubmit = async (e) => { // 마음에 드는 결과가 없을 때 직접 고른 영상
+  e.preventDefault();
+  const id = PartyPick.linkId($("link").value), msg = (t) => ($("linkMsg").textContent = t);
+  if (!id) { msg("유튜브 영상 링크가 아니에요. 영상의 공유 버튼에서 링크를 복사해주세요."); return; }
+  msg(""); $("linkAdd").disabled = true;
+  try {
+    const v = (await yt("videos", { part: "snippet,status,contentDetails", id })).items?.[0];
+    if (!v) msg("영상을 찾지 못했어요. 비공개이거나 삭제된 영상일 수 있어요.");
+    else if (!PartyPick.embeddable(v)) msg("이 영상은 유튜브 밖에서 재생할 수 없어요. 다른 영상을 넣어주세요.");
+    else await add(song(id, v.snippet.channelTitle || ""));
+  } catch (err) { msg(err instanceof TypeError ? "인터넷 연결을 확인해주세요." : err.message); }
+  $("linkAdd").disabled = false;
 };
 async function add(song) {
   const url = `${base}/${song.videoId}.json`, done = "이미 있는 곡이에요.";
   if (Object.values(songs).some((s) => s.videoId === song.videoId)) { say(done); return; }
-  const busy = (on) => [$("find"), ...$("results").querySelectorAll("button")].forEach((b) => (b.disabled = on));
+  const busy = (on) => [$("find"), $("linkAdd"), ...$("results").querySelectorAll("button")].forEach((b) => (b.disabled = on));
   busy(true);
   try {
     // 영상 ID가 키라서 같은 곡은 하나뿐이고, 이미 있으면 규칙이 덮어쓰기를 거부합니다.
-    const r = await fetch(url, { method: "PUT", body: JSON.stringify(song) });
+    const put = (s) => fetch(url, { method: "PUT", body: JSON.stringify(s) });
+    let r = await put(song), lost = false;
+    if (r.status === 401 && song.note) { r = await put({ ...song, note: undefined }); lost = r.ok; } // 메시지 규칙이 아직 없는 데이터베이스
     if (r.ok) {
       if (hint) { hint = ""; notice(""); }
-      $("results").replaceChildren(); $("artist").value = $("title").value = "";
-      say(`'${song.title}' 추가했어요.`); if (matchMedia("(pointer:fine)").matches) $("artist").focus();
+      $("results").replaceChildren(); $("linkForm").hidden = true; $("artist").value = $("title").value = $("note").value = "";
+      say(lost ? `'${song.title}' 추가했어요. 메시지는 저장하지 못했어요.` : `'${song.title}' 추가했어요.`, lost ? "bad" : ""); if (matchMedia("(pointer:fine)").matches) $("artist").focus();
     } else if (await (await fetch(url)).json().then((s) => s?.videoId)) say(done);
     else throw 0;
   } catch { say("추가하지 못했어요. 다시 시도해주세요.", "bad"); }
@@ -156,15 +217,16 @@ function restore() { // 목록을 처음 받았을 때 한 번만
 const setPlaying = (on) => { playing = on; document.body.classList.toggle("playing", on); };
 function caller(state) { // 통화 화면의 발신자 칸: hidden(숨김) | shown(공개) | fail | ""(대기)
   const n = Object.keys(songs).length;
-  document.body.dataset.caller = state;
+  document.body.dataset.caller = state; if (state !== "hidden" && state !== "shown") showNote("");
   $("callerId").textContent = { hidden: "발신번호 표시제한", shown: "발신자 확인", fail: "연결하지 못했어요" }[state] || (n ? `${n}곡이 기다리고 있어요` : "아직 모인 곡이 없어요");
 }
+const showNote = (t) => { $("noteNow").textContent = t; $("noteNow").hidden = !t; document.body.classList.toggle("hasnote", !!t); };
 // 앱 제목 글자 모양: 곡마다 4가지 중 하나(곡 ID로 정해져서 같은 곡은 늘 같은 모양)
 const mark = () => { document.body.dataset.mark = current && !$("party").hidden ? [...current.id].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) % 4 : 0; };
 function showNow() {
   if (!current) return;
   const hide = $("guess").checked && !revealed;
-  big("now", current.title); $("artistNow").textContent = current.artist; caller(hide ? "hidden" : "shown"); mark();
+  big("now", current.title); $("artistNow").textContent = current.artist; caller(hide ? "hidden" : "shown"); showNote((songs[current.id] || current).note || ""); mark();
   document.body.style.setProperty("--left", queue.length / Math.max(1, known.size));
   big("who", hide ? "누가 골랐을까요?" : `${current.by}의 추천곡`);
   $("reveal").hidden = !hide; $("left").textContent = `이번 바퀴에 ${queue.length}곡 남았어요`;
