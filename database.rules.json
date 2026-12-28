@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        "songs": {
+          ".read": "$room.length >= 16",
+          "$song": {
+            ".write": "$room.length >= 16 && (!data.exists() || !newData.exists())",
+            ".validate": "newData.hasChildren(['artist','title','videoId','by','at']) && newData.child('videoId').val() === $song",
+            "artist": { ".validate": "newData.isString() && newData.val().length <= 100" },
+            "title": { ".validate": "newData.isString() && newData.val().length <= 100" },
+            "videoId": { ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{11}$/)" },
+            "channel": { ".validate": "newData.isString() && newData.val().length <= 200" },
+            "by": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "at": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}

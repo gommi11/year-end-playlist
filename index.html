@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#10251f">
+<title>우리집 연말 플레이리스트</title>
+<style>
+:root{--bg:#10251f;--panel:#193329;--line:#31503f;--text:#f6efdf;--dim:#abbdae;--accent:#f0a64b;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1100px;margin:auto;padding:24px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:24px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem;margin:0 0 12px}
+button,input{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);color:var(--text);background:var(--panel);padding:8px 14px}
+button{cursor:pointer}button.main{background:var(--accent);border-color:var(--accent);color:#251703;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+nav,.row{display:flex;gap:8px;flex-wrap:wrap}nav button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+label{display:block;margin-bottom:12px;color:var(--dim);font-size:.9rem}label input{display:block;width:100%;margin-top:4px;font-size:16px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+li img{width:80px;height:45px;object-fit:cover;border-radius:4px;flex:none}li>div{flex:1;min-width:0}
+.dim{color:var(--dim);font-size:.875rem}
+#notice{background:var(--panel);border:1px solid var(--accent);border-radius:8px;padding:12px 16px;margin-bottom:20px}
+#status{min-height:1.5em;margin:12px 0}
+.screen{aspect-ratio:16/9;max-height:65vh;width:100%;background:#07110e;border-radius:8px;overflow:hidden}.screen iframe,#player{width:100%;height:100%;border:0}
+#now{font-size:clamp(1.5rem,4vw,2.6rem);font-weight:700;line-height:1.25;margin:20px 0 4px}#who{font-size:1.2rem;color:var(--accent);margin:0 0 16px;min-height:1.8em}
+.check{display:flex;align-items:center;gap:8px;margin:16px 0}.check input{min-height:0;width:20px;height:20px;margin:0}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<header><h1>우리집 연말 플레이리스트</h1>
+<nav><button id="tabCollect" aria-pressed="true">곡 모으기</button><button id="tabParty" aria-pressed="false">파티 재생</button><button id="share">친구 초대 링크 복사</button></nav></header>
+<div id="notice" role="alert" hidden></div>
+<section id="collect" class="cols">
+ <div><h2>곡 추가</h2>
+  <form id="form">
+   <label>내 이름<input id="by" maxlength="20" required autocomplete="nickname"></label>
+   <label>가수<input id="artist" maxlength="100" required></label>
+   <label>제목<input id="title" maxlength="100" required></label>
+   <button class="main" id="find">노래 찾기</button>
+  </form>
+  <p id="status" role="status"></p><ul id="results"></ul>
+ </div>
+ <div><h2>모인 곡 <span id="count">0</span></h2><p class="dim" id="empty">아직 곡이 없어요. 첫 곡을 넣어보세요.</p><ul id="songs"></ul></div>
+</section>
+<section id="party" hidden>
+ <div class="screen"><div id="player"></div></div>
+ <p id="now">랜덤재생을 누르면 시작해요</p><p id="who"></p>
+ <div class="row"><button class="main" id="start">랜덤재생</button><button id="next" disabled>다음 곡</button><button id="reveal" hidden>누가 골랐는지 보기</button></div>
+ <label class="check"><input type="checkbox" id="guess">누가 골랐는지 숨기기 (맞히기 게임)</label>
+ <p class="dim" id="left"></p>
+</section>
+</main>
+<script src="config.js"></script><script src="pick.js"></script><script src="app.js"></script>
+</body></html>
