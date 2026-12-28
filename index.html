@@ -4,58 +4,135 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="theme-color" content="#10251f">
+<meta name="theme-color" content="#dfe0f7">
 <title>우리집 연말 플레이리스트</title>
+<meta name="description" content="연말 파티에서 틀 노래를 같이 모아요. 가수와 제목만 넣으면 돼요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="우리집 연말 플레이리스트">
+<meta property="og:description" content="연말 파티에서 틀 노래를 같이 모아요. 가수와 제목만 넣으면 돼요.">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/party-serif-tall.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/party-sans-700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--bg:#10251f;--panel:#193329;--line:#31503f;--text:#f6efdf;--dim:#abbdae;--accent:#f0a64b;color-scheme:dark}
+/* 글자: 제목은 송명체를 좁힌 Party Serif Tall(굵기 하나), 본문은 Pretendard 부분집합 Party Sans. 출처와 라이선스는 fonts/README.txt */
+@font-face{font-family:"Party Serif Tall";src:url(fonts/party-serif-tall.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"Party Sans";src:url(fonts/party-sans-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Party Sans";src:url(fonts/party-sans-700.woff2) format("woff2");font-weight:700;font-display:swap}
+/* 드문 한글("쀼" 등)은 화면에 나올 때만 받습니다 */
+@font-face{font-family:"Party Sans Rare";src:url(fonts/party-sans-rare-1.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+AC00-B174}
+@font-face{font-family:"Party Sans Rare";src:url(fonts/party-sans-rare-2.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+B175-B6E9}
+@font-face{font-family:"Party Sans Rare";src:url(fonts/party-sans-rare-3.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+B6EA-BC5E}
+@font-face{font-family:"Party Sans Rare";src:url(fonts/party-sans-rare-4.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+BC5F-C1D3}
+@font-face{font-family:"Party Sans Rare";src:url(fonts/party-sans-rare-5.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+C1D4-C748}
+@font-face{font-family:"Party Sans Rare";src:url(fonts/party-sans-rare-6.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+C749-CCBD}
+@font-face{font-family:"Party Sans Rare";src:url(fonts/party-sans-rare-7.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+CCBE-D232}
+@font-face{font-family:"Party Sans Rare";src:url(fonts/party-sans-rare-8.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+D233-D7A3}
+:root{--text:#1f1b4d;--dim:#4a4785;--focus:#4d48c9;--lime:#d6ff4f;--fx:0px;--fy:2px;--sans:"Party Sans","Party Sans Rare",system-ui,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;--tall:"Party Serif Tall",var(--sans);color-scheme:light}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
-main{max-width:1100px;margin:auto;padding:24px 16px 60px}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:24px}
-h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem;margin:0 0 12px}
-button,input{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);color:var(--text);background:var(--panel);padding:8px 14px}
-button{cursor:pointer}button.main{background:var(--accent);border-color:var(--accent);color:#251703;font-weight:700}
-button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-nav,.row{display:flex;gap:8px;flex-wrap:wrap}nav button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
-label{display:block;margin-bottom:12px;color:var(--dim);font-size:.9rem}label input{display:block;width:100%;margin-top:4px;font-size:16px}
-ul{list-style:none;margin:0;padding:0}
-li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-li img{width:80px;height:45px;object-fit:cover;border-radius:4px;flex:none}li>div{flex:1;min-width:0}
+body{margin:0;min-height:100vh;color:var(--text);font:16px/1.5 var(--sans);font-synthesis:none;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:1100px;margin:auto;padding:16px 16px 60px;position:relative}
+h1,h2,p{margin:0}h1{font-size:1.5rem;font-weight:700}h2{font-size:1.15rem;font-weight:700}
+h1,h2,#now,#callerId,#who,.row button,#find,#results button{font-family:var(--tall)}.plain{font-family:var(--sans)!important;letter-spacing:-.025em}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+button,input{font:inherit;min-height:44px;color:inherit;padding:8px 14px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+header{margin-bottom:16px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:12px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;border:0;background:none;font-size:.875rem;position:relative}
+nav .ico{position:relative;display:block}nav svg{display:block;width:60px;height:60px}
+#badge{position:absolute;top:-6px;right:-8px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;font-size:.8rem;line-height:24px;text-align:center}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+label{font-size:.9rem;font-weight:700}#form label{display:grid;grid-template-columns:4em 1fr;align-items:center}#form input{width:100%;font-size:16px;min-width:0}
+#find{width:100%;min-height:52px}
+ul{list-style:none;margin:0;padding:0}li{min-width:0}li img{object-fit:cover;flex:none;display:block}li button{flex:none}
+#results li{display:flex;gap:12px;align-items:center;padding:10px 0}#results li>div{flex:1;min-width:0}#results li img{width:80px;height:45px}
+#results li>div>div:first-child{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#results li.best{flex-wrap:wrap;padding:12px}#results li.best img{width:120px;height:68px}#results li.best button{flex:1 0 100%;min-height:48px}
 .dim{color:var(--dim);font-size:.875rem}
-#notice{background:var(--panel);border:1px solid var(--accent);border-radius:8px;padding:12px 16px;margin-bottom:20px}
-#status{min-height:1.5em;margin:12px 0}
-.screen{aspect-ratio:16/9;max-height:65vh;width:100%;background:#07110e;border-radius:8px;overflow:hidden}.screen iframe,#player{width:100%;height:100%;border:0}
-#now{font-size:clamp(1.5rem,4vw,2.6rem);font-weight:700;line-height:1.25;margin:20px 0 4px}#who{font-size:1.2rem;color:var(--accent);margin:0 0 16px;min-height:1.8em}
-.check{display:flex;align-items:center;gap:8px;margin:16px 0}.check input{min-height:0;width:20px;height:20px;margin:0}
+#notice{padding:12px 16px;margin-bottom:16px}
+.party[data-caller=fail] #notice{display:none}
+#status{position:sticky;top:0;z-index:2}#status:empty{padding:0;border:0;margin:0}
+#party{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.screen{background:#000}.screen iframe,#player{display:block;width:100%;height:auto;min-height:200px;aspect-ratio:16/9;border:0}
+#now{font-size:clamp(1.7rem,3.4vw,4rem);font-weight:700;line-height:1.22;padding-bottom:.06em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#artistNow{font-size:clamp(1.1rem,1.7vw,2.05rem);line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
+.call{display:grid;justify-items:center;align-content:center;gap:8px;text-align:center;padding:18px 16px;position:relative}
+.call>p{width:100%}#callerId{font-size:clamp(1.05rem,1.55vw,1.9rem);font-weight:700;line-height:1.3}
+#who{font-size:clamp(1.4rem,2.25vw,2.7rem);font-weight:700;line-height:1.25;min-height:1.25em}
+.face{width:clamp(96px,10vw,200px);height:auto;display:none}body:not([data-caller=shown]) .face.q,[data-caller=shown] .face.s{display:block}
+.row{display:grid;gap:8px;width:100%;margin-top:8px}.row button{min-height:52px;font-size:clamp(1.25rem,1.6vw,2rem)}#find,#results li.best button{font-size:1.25rem}#results button{font-size:1.1rem}
+.playing #start,body:not(.playing) #next{display:none}
+.opts{font-size:.95rem}.check{display:flex;align-items:center;gap:10px;min-height:44px}.check input{min-height:0;width:24px;height:24px;margin:0;flex:none;accent-color:var(--focus)}
+@keyframes spin{to{transform:rotate(1turn)}}
+@media(min-width:900px){
+ header{display:flex;align-items:center;justify-content:space-between}nav{margin:0;display:flex;gap:10px}
+ nav button{flex-direction:row;padding:4px 10px;font-size:1rem}nav svg{width:44px;height:44px}
+ .party main{max-width:none;padding:14px 3vw 0}.party header{margin-bottom:14px}
+ .party{--panel:clamp(268px,23vw,460px);--pw:min(calc(94vw - var(--panel) - 20px - var(--fx,0px)),calc((100vh - 122px - var(--fy,0px) - 10.6vw)*16/9))}
+ #party:not([hidden]){grid-template-columns:var(--pw) minmax(0,1fr);gap:14px 20px;align-items:start}
+ .screen{width:var(--pw)}.call{height:100%;grid-column:2;grid-row:1}.now{grid-column:1;grid-row:2}.opts{grid-column:2;grid-row:2;font-size:clamp(.95rem,1.05vw,1.25rem)}
+ .row button{min-height:clamp(52px,3.7vw,72px)}
+}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+
+body{background:#dfe0f7 radial-gradient(#c5c7ee 1px,#0000 1.2px) 0 0/6px 6px}
+h1{width:100%;font-size:2.4rem;line-height:1.2}
+/* 제목 모양은 곡마다 바뀝니다. 0 기본, 1 그림자, 2 반전, 3 형광펜 */
+[data-mark="1"] h1{text-shadow:.05em .05em #8d8be0}
+[data-mark="2"] h1 span{color:#fff;background:#1f1b4d;box-shadow:.12em 0 #1f1b4d,-.12em 0 #1f1b4d}
+[data-mark="3"] h1 span{background:var(--lime);box-shadow:.12em 0 var(--lime),-.12em 0 var(--lime)}
+#now{font-size:clamp(2.2rem,3.4vw,4rem)}#who{font-size:clamp(2.1rem,3vw,3.7rem)}#callerId{font-size:clamp(1.1rem,1.9vw,2.3rem)}#badge{background:#1f1b4d;color:#fff;border-radius:0}
+nav{border:2px solid #1f1b4d;background:#f6f6fd;gap:0;padding:4px}nav svg{width:52px;height:52px;margin:4px 0}nav button[aria-pressed=true]{background:#1f1b4d;color:#fff}nav button[aria-pressed=true] #badge{background:var(--lime);color:#1f1b4d}
+.win,#notice{background:#f6f6fd;border:2px solid #1f1b4d}
+.win{padding:0 0 12px;scroll-margin-top:12px}.win>h2{background:#1f1b4d;color:#fff;padding:6px 14px;font-size:1.15rem}#count{float:right}
+.win>*:not(h2):not(#songs){margin-left:14px;margin-right:14px}
+#form{display:grid;margin-top:6px}#form label{border-bottom:2px dotted #8d8be0}#form input{border:0;background:none;min-height:50px;font-weight:700;border-radius:0}#form input:focus{outline:0;background:var(--lime)}
+#collect button,#party button{border:2px solid #1f1b4d;border-radius:0;background:#fff}#collect button.main,#party #start,#party #reveal,.playing #party #reveal[hidden]+#next{background:#1f1b4d;color:#fff}
+#find{margin-top:14px}
+#status{background:#f6f6fd;padding:10px 0;font-weight:700}#status.bad{color:#b0123f}
+#status.busy::after{content:"";display:inline-block;width:6px;height:6px;margin:0 24px 0 6px;box-shadow:10px 0,20px 0;background:currentColor;animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:.15}}
+#results li{border-top:2px dotted #8d8be0}#results li.best{background:var(--lime);border:2px solid #1f1b4d}#results li.best .dim{color:#1f1b4d}#results li.best+li{border-top:0}
+#songs li{display:flex;gap:10px;align-items:center;padding:8px 14px;border-bottom:2px dotted #8d8be0}#songs img{width:64px;height:36px}#songs li>div{flex:1;min-width:0;font-weight:700;line-height:1.35}#empty{margin-top:12px}
+#songs li button{border-color:#0000;background:none;font-weight:400;padding:8px 6px;text-decoration:underline;text-underline-offset:3px}
+.mine{display:table;background:var(--lime);box-shadow:inset 0 0 0 1px #1f1b4d;padding:1px 8px;margin-top:4px;font-size:.84rem}
+.screen{outline:2px solid #1f1b4d}
+.call{background:#b4b6e6;border:2px solid #1f1b4d}.face{width:clamp(100px,10.4vw,200px)}
+[data-caller=shown] .call{background:var(--lime)}
+.playing[data-caller=hidden] .face.q{animation:buzz 1.6s steps(1) infinite}@keyframes buzz{0%,8%,16%{transform:translateX(-4px)}4%,12%,20%{transform:translateX(4px)}24%{transform:none}}
+.playing[data-caller=shown] .call{animation:lit .5s steps(3)}@keyframes lit{0%{background:#b4b6e6}40%{background:#fff}}
+/* 제품 설명서처럼 이름표를 단 정보 칸 */
+.now{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:start}.now::before,.now::after{font-size:clamp(.8rem,1vw,1.2rem);font-weight:700;border:2px solid #1f1b4d;padding:0 8px;background:#f6f6fd;white-space:nowrap}
+.now::before{content:"곡명";grid-area:1/1;margin-top:.5em}.now::after{content:"가수";grid-area:2/1;margin-top:.15em}.now #now{grid-area:1/2}.now #artistNow{grid-area:2/2}
+[data-caller=fail] .now::before,[data-caller=fail] .now::after,[data-caller=""] .now::before,[data-caller=""] .now::after{display:none}[data-caller=fail] .now,[data-caller=""] .now{display:block}
+@media(min-width:900px){nav svg{width:36px;height:36px;margin:0}h1{width:auto;flex:1;font-size:clamp(1.6rem,2.1vw,2.5rem)}nav{padding:2px}.ico:has(#badge){margin-right:8px}#badge{top:-4px;right:-12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 </style>
 </head>
 <body>
 <main>
-<header><h1>우리집 연말 플레이리스트</h1>
-<nav><button id="tabCollect" aria-pressed="true">곡 모으기</button><button id="tabParty" aria-pressed="false">파티 재생</button><button id="share">친구 초대 링크 복사</button></nav></header>
+<header><h1><span>우리집 연말 플레이리스트</span></h1>
+<nav><button id="tabCollect" aria-pressed="true"><span class="ico" aria-hidden="true"><svg  aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#fff" d="M2 2h12v1.04h-12zM2 3h12v1.04h-12zM2 4h3v1.04h-3zM11 4h3v1.04h-3zM2 5h3v1.04h-3zM11 5h3v1.04h-3zM2 6h3v1.04h-3zM6 6h4v1.04h-4zM11 6h3v1.04h-3zM2 7h3v1.04h-3zM6 7h4v1.04h-4zM11 7h3v1.04h-3zM2 8h1v1.04h-1zM6 8h1v1.04h-1zM11 8h3v1.04h-3zM2 9h1v1.04h-1zM6 9h1v1.04h-1zM11 9h3v1.04h-3zM2 10h12v1.04h-12zM6 11h2v1.04h-2zM6 12h1v1.04h-1z"/><path fill="#8d8be0" d="M6 5h4v1.04h-4z"/><path fill="#1f1b4d" d="M2 1h12v1.04h-12zM1 2h1v1.04h-1zM14 2h1v1.04h-1zM1 3h1v1.04h-1zM14 3h1v1.04h-1zM1 4h1v1.04h-1zM5 4h6v1.04h-6zM14 4h1v1.04h-1zM1 5h1v1.04h-1zM5 5h1v1.04h-1zM10 5h1v1.04h-1zM14 5h1v1.04h-1zM1 6h1v1.04h-1zM5 6h1v1.04h-1zM10 6h1v1.04h-1zM14 6h1v1.04h-1zM1 7h1v1.04h-1zM5 7h1v1.04h-1zM10 7h1v1.04h-1zM14 7h1v1.04h-1zM1 8h1v1.04h-1zM3 8h3v1.04h-3zM7 8h4v1.04h-4zM14 8h1v1.04h-1zM1 9h1v1.04h-1zM3 9h3v1.04h-3zM7 9h4v1.04h-4zM14 9h1v1.04h-1zM1 10h1v1.04h-1zM14 10h1v1.04h-1zM2 11h4v1.04h-4zM8 11h6v1.04h-6zM5 12h1v1.04h-1zM7 12h1v1.04h-1zM5 13h2v1.04h-2zM5 14h1v1.04h-1z"/></svg></span>곡 모으기</button><button id="goSongs"><span class="ico"><svg  aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#fff" d="M2 4h12v1.04h-12zM2 5h1v1.04h-1zM5 5h1v1.04h-1zM13 5h1v1.04h-1zM2 6h12v1.04h-12zM2 7h1v1.04h-1zM5 7h1v1.04h-1zM13 7h1v1.04h-1zM2 8h12v1.04h-12zM2 9h1v1.04h-1zM5 9h1v1.04h-1zM11 9h3v1.04h-3zM2 10h12v1.04h-12zM2 11h1v1.04h-1zM5 11h1v1.04h-1zM13 11h1v1.04h-1zM2 12h12v1.04h-12z"/><path fill="#8d8be0" d="M2 2h12v1.04h-12z"/><path fill="#1f1b4d" d="M1 1h14v1.04h-14zM1 2h1v1.04h-1zM14 2h1v1.04h-1zM1 3h14v1.04h-14zM1 4h1v1.04h-1zM14 4h1v1.04h-1zM1 5h1v1.04h-1zM3 5h2v1.04h-2zM6 5h7v1.04h-7zM14 5h1v1.04h-1zM1 6h1v1.04h-1zM14 6h1v1.04h-1zM1 7h1v1.04h-1zM3 7h2v1.04h-2zM6 7h7v1.04h-7zM14 7h1v1.04h-1zM1 8h1v1.04h-1zM14 8h1v1.04h-1zM1 9h1v1.04h-1zM3 9h2v1.04h-2zM6 9h5v1.04h-5zM14 9h1v1.04h-1zM1 10h1v1.04h-1zM14 10h1v1.04h-1zM1 11h1v1.04h-1zM3 11h2v1.04h-2zM6 11h7v1.04h-7zM14 11h1v1.04h-1zM1 12h1v1.04h-1zM14 12h1v1.04h-1zM1 13h14v1.04h-14z"/></svg><span id="badge" hidden></span></span>모인 곡</button><button id="tabParty" aria-pressed="false"><span class="ico" aria-hidden="true"><svg  aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#fff" d="M1 3h10v1.04h-10zM1 4h10v1.04h-10zM14 4h1v1.04h-1zM1 5h2v1.04h-2zM4 5h4v1.04h-4zM9 5h2v1.04h-2zM13 5h2v1.04h-2zM1 6h2v1.04h-2zM4 6h4v1.04h-4zM9 6h2v1.04h-2zM12 6h3v1.04h-3zM1 7h10v1.04h-10zM12 7h3v1.04h-3zM1 8h2v1.04h-2zM4 8h4v1.04h-4zM9 8h2v1.04h-2zM12 8h3v1.04h-3zM1 9h3v1.04h-3zM8 9h3v1.04h-3zM13 9h2v1.04h-2zM1 10h10v1.04h-10zM14 10h1v1.04h-1z"/><path fill="#8d8be0" d="M1 11h10v1.04h-10z"/><path fill="#1f1b4d" d="M1 2h10v1.04h-10zM0 3h1v1.04h-1zM11 3h1v1.04h-1zM14 3h2v1.04h-2zM0 4h1v1.04h-1zM11 4h1v1.04h-1zM13 4h1v1.04h-1zM15 4h1v1.04h-1zM0 5h1v1.04h-1zM3 5h1v1.04h-1zM8 5h1v1.04h-1zM11 5h2v1.04h-2zM15 5h1v1.04h-1zM0 6h1v1.04h-1zM3 6h1v1.04h-1zM8 6h1v1.04h-1zM11 6h1v1.04h-1zM15 6h1v1.04h-1zM0 7h1v1.04h-1zM11 7h1v1.04h-1zM15 7h1v1.04h-1zM0 8h1v1.04h-1zM3 8h1v1.04h-1zM8 8h1v1.04h-1zM11 8h1v1.04h-1zM15 8h1v1.04h-1zM0 9h1v1.04h-1zM4 9h4v1.04h-4zM11 9h2v1.04h-2zM15 9h1v1.04h-1zM0 10h1v1.04h-1zM11 10h1v1.04h-1zM13 10h1v1.04h-1zM15 10h1v1.04h-1zM0 11h1v1.04h-1zM11 11h1v1.04h-1zM14 11h2v1.04h-2zM1 12h10v1.04h-10z"/></svg></span>파티 재생</button><button id="share"><span class="ico" aria-hidden="true"><svg  aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#fff" d="M2 3h12v1.04h-12zM1 4h1v1.04h-1zM4 4h8v1.04h-8zM14 4h1v1.04h-1zM1 5h3v1.04h-3zM6 5h4v1.04h-4zM12 5h3v1.04h-3zM1 6h5v1.04h-5zM10 6h5v1.04h-5zM1 7h14v1.04h-14zM1 8h4v1.04h-4zM7 8h2v1.04h-2zM11 8h4v1.04h-4zM1 9h3v1.04h-3zM12 9h3v1.04h-3zM1 10h3v1.04h-3zM12 10h3v1.04h-3zM1 11h4v1.04h-4zM11 11h4v1.04h-4z"/><path fill="#8d8be0" d="M5 9h2v1.04h-2zM9 9h2v1.04h-2zM5 10h6v1.04h-6zM6 11h4v1.04h-4z"/><path fill="#1f1b4d" d="M0 2h16v1.04h-16zM0 3h2v1.04h-2zM14 3h2v1.04h-2zM0 4h1v1.04h-1zM2 4h2v1.04h-2zM12 4h2v1.04h-2zM15 4h1v1.04h-1zM0 5h1v1.04h-1zM4 5h2v1.04h-2zM10 5h2v1.04h-2zM15 5h1v1.04h-1zM0 6h1v1.04h-1zM6 6h4v1.04h-4zM15 6h1v1.04h-1zM0 7h1v1.04h-1zM15 7h1v1.04h-1zM0 8h1v1.04h-1zM5 8h2v1.04h-2zM9 8h2v1.04h-2zM15 8h1v1.04h-1zM0 9h1v1.04h-1zM4 9h1v1.04h-1zM7 9h2v1.04h-2zM11 9h1v1.04h-1zM15 9h1v1.04h-1zM0 10h1v1.04h-1zM4 10h1v1.04h-1zM11 10h1v1.04h-1zM15 10h1v1.04h-1zM0 11h1v1.04h-1zM5 11h1v1.04h-1zM10 11h1v1.04h-1zM15 11h1v1.04h-1zM0 12h16v1.04h-16z"/></svg></span><span id="shareText">초대 링크</span></button></nav></header>
 <div id="notice" role="alert" hidden></div>
 <section id="collect" class="cols">
- <div><h2>곡 추가</h2>
-  <form id="form">
+ <div class="win"><h2>새 메시지: 곡 넣기</h2>
+  <form id="form" novalidate>
    <label>내 이름<input id="by" maxlength="20" required autocomplete="nickname"></label>
-   <label>가수<input id="artist" maxlength="100" required></label>
-   <label>제목<input id="title" maxlength="100" required></label>
+   <label>가수<input id="artist" maxlength="100" required enterkeyhint="next"></label>
+   <label>제목<input id="title" maxlength="100" required enterkeyhint="search"></label>
    <button class="main" id="find">노래 찾기</button>
   </form>
   <p id="status" role="status"></p><ul id="results"></ul>
  </div>
- <div><h2>모인 곡 <span id="count">0</span></h2><p class="dim" id="empty">아직 곡이 없어요. 첫 곡을 넣어보세요.</p><ul id="songs"></ul></div>
+ <div class="win" id="songsBox"><h2>통화 목록: 모인 곡 <span id="count">0</span></h2><p class="dim" id="empty">아직 곡이 없어요. 첫 곡을 넣어보세요.</p><ul id="songs"></ul></div>
 </section>
 <section id="party" hidden>
  <div class="screen"><div id="player"></div></div>
- <p id="now">랜덤재생을 누르면 시작해요</p><p id="who"></p>
- <div class="row"><button class="main" id="start">랜덤재생</button><button id="next" disabled>다음 곡</button><button id="reveal" hidden>누가 골랐는지 보기</button></div>
- <label class="check"><input type="checkbox" id="guess">누가 골랐는지 숨기기 (맞히기 게임)</label>
- <p class="dim" id="left"></p>
+ <div class="now"><p id="now">랜덤재생을 누르면 시작해요</p><p id="artistNow"></p></div>
+ <div class="call"><svg class="face q" aria-hidden="true" viewBox="0 0 20 20" shape-rendering="crispEdges"><path fill="#1f1b4d" d="M6 0h8v1.04h-8zM4 1h2v1.04h-2zM14 1h2v1.04h-2zM3 2h1v1.04h-1zM16 2h1v1.04h-1zM2 3h1v1.04h-1zM7 3h6v1.04h-6zM17 3h1v1.04h-1zM2 4h1v1.04h-1zM6 4h2v1.04h-2zM12 4h2v1.04h-2zM17 4h1v1.04h-1zM1 5h1v1.04h-1zM6 5h2v1.04h-2zM12 5h2v1.04h-2zM18 5h1v1.04h-1zM1 6h1v1.04h-1zM12 6h2v1.04h-2zM18 6h1v1.04h-1zM1 7h1v1.04h-1zM11 7h2v1.04h-2zM18 7h1v1.04h-1zM1 8h1v1.04h-1zM10 8h2v1.04h-2zM18 8h1v1.04h-1zM1 9h1v1.04h-1zM9 9h2v1.04h-2zM18 9h1v1.04h-1zM1 10h1v1.04h-1zM9 10h2v1.04h-2zM18 10h1v1.04h-1zM1 11h1v1.04h-1zM18 11h1v1.04h-1zM2 12h1v1.04h-1zM9 12h2v1.04h-2zM17 12h1v1.04h-1zM2 13h1v1.04h-1zM9 13h2v1.04h-2zM17 13h1v1.04h-1zM3 14h1v1.04h-1zM16 14h1v1.04h-1zM4 15h2v1.04h-2zM14 15h2v1.04h-2zM6 16h8v1.04h-8zM2 18h16v1.04h-16zM1 19h1v1.04h-1zM18 19h1v1.04h-1z"/><path fill="#e4e5f8" d="M6 1h8v1.04h-8zM4 2h12v1.04h-12zM3 3h4v1.04h-4zM13 3h4v1.04h-4zM3 4h3v1.04h-3zM8 4h4v1.04h-4zM14 4h3v1.04h-3zM2 5h4v1.04h-4zM8 5h4v1.04h-4zM14 5h4v1.04h-4zM2 6h10v1.04h-10zM14 6h4v1.04h-4zM2 7h9v1.04h-9zM13 7h5v1.04h-5zM2 8h8v1.04h-8zM12 8h6v1.04h-6zM2 9h7v1.04h-7zM11 9h7v1.04h-7zM2 10h7v1.04h-7zM11 10h7v1.04h-7zM2 11h16v1.04h-16zM3 12h6v1.04h-6zM11 12h6v1.04h-6zM3 13h6v1.04h-6zM11 13h6v1.04h-6zM4 14h12v1.04h-12zM6 15h8v1.04h-8z"/><path fill="#6d6abf" d="M2 19h16v1.04h-16z"/></svg><svg class="face s" aria-hidden="true" viewBox="0 0 20 22" shape-rendering="crispEdges"><path fill="#1f1b4d" d="M9 1h2v1.04h-2zM8 2h1v1.04h-1zM11 2h1v1.04h-1zM8 3h1v1.04h-1zM11 3h1v1.04h-1zM7 4h1v1.04h-1zM12 4h1v1.04h-1zM7 5h1v1.04h-1zM12 5h1v1.04h-1zM6 6h1v1.04h-1zM13 6h1v1.04h-1zM4 7h12v1.04h-12zM3 8h1v1.04h-1zM16 8h1v1.04h-1zM2 9h1v1.04h-1zM17 9h1v1.04h-1zM2 10h1v1.04h-1zM6 10h2v1.04h-2zM12 10h2v1.04h-2zM17 10h1v1.04h-1zM1 11h1v1.04h-1zM6 11h2v1.04h-2zM12 11h2v1.04h-2zM18 11h1v1.04h-1zM1 12h1v1.04h-1zM18 12h1v1.04h-1zM1 13h1v1.04h-1zM18 13h1v1.04h-1zM1 14h1v1.04h-1zM5 14h2v1.04h-2zM13 14h2v1.04h-2zM18 14h1v1.04h-1zM1 15h1v1.04h-1zM6 15h8v1.04h-8zM18 15h1v1.04h-1zM2 16h1v1.04h-1zM7 16h6v1.04h-6zM17 16h1v1.04h-1zM2 17h1v1.04h-1zM17 17h1v1.04h-1zM3 18h2v1.04h-2zM15 18h2v1.04h-2zM5 19h10v1.04h-10zM2 20h16v1.04h-16zM1 21h1v1.04h-1zM18 21h1v1.04h-1z"/><path fill="#fff" d="M9 2h2v1.04h-2zM8 4h4v1.04h-4zM7 6h6v1.04h-6zM4 8h12v1.04h-12zM3 9h14v1.04h-14zM3 10h3v1.04h-3zM8 10h4v1.04h-4zM14 10h3v1.04h-3zM2 11h4v1.04h-4zM8 11h4v1.04h-4zM14 11h4v1.04h-4zM2 12h16v1.04h-16zM2 13h1v1.04h-1zM5 13h9v1.04h-9zM16 13h2v1.04h-2zM2 14h3v1.04h-3zM7 14h6v1.04h-6zM15 14h3v1.04h-3zM2 15h4v1.04h-4zM14 15h4v1.04h-4zM3 16h4v1.04h-4zM13 16h4v1.04h-4zM3 17h14v1.04h-14zM5 18h10v1.04h-10z"/><path fill="#8d8be0" d="M9 0h2v1.04h-2zM9 3h2v1.04h-2zM8 5h4v1.04h-4zM3 13h2v1.04h-2zM14 13h2v1.04h-2zM2 21h16v1.04h-16z"/></svg><p id="callerId"></p><p id="who"></p>
+  <div class="row"><button class="main" id="start">랜덤재생</button><button id="reveal" hidden>누가 골랐는지 보기</button><button id="next" disabled>다음 곡</button></div></div>
+ <div class="opts"><label class="check"><input type="checkbox" id="guess">누가 골랐는지 숨기기 (맞히기 게임)</label><p class="dim" id="left"></p></div>
 </section>
 </main>
-<script src="config.js"></script><script src="pick.js"></script><script src="app.js"></script>
+<script src="config.js?v=2"></script><script src="pick.js?v=2"></script><script src="app.js?v=2"></script>
 </body></html>
